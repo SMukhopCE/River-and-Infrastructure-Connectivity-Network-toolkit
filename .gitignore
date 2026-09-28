@@ -37,3 +37,9 @@ vignettes/*.pdf
 
 # R Environment Variables
 .Renviron
+
+# Large NHD input (download from Figshare)
+vignettes/11849157/NHD_data.RData
+
+# macOS
+.DS_Store
