@@ -220,13 +220,14 @@ dn_hw_nods <- hw_nodes %>%
   
   Edge_List <- Edge_List %>% dplyr::mutate(EDGE_LENGTHKM = NA) 
   NHDFlowlines_Visited <- list()
-  
+  nav <- make_nav(NHDdata$flowlines)
   for(i in 1 : dim(Edge_List)[1]){
     
     x <- create_edges(df = as.matrix(Edge_List[i,1:2]), 
                       nodeinfo = points.df, 
                       NHDdata = NHDdata, 
-                      Flowline.df = Flowline.df)
+                      Flowline.df = Flowline.df,
+                      nav=nav)
     
     Edge_List$EDGE_LENGTHKM[i] <- x$EDGELENGTH 
     NHDFlowlines_Visited[[i]] <- x$NHDflowlines_btw
