@@ -1,0 +1,77 @@
+#' find_divergence_edges: side-channel (divergence) connections between RICON nodes
+#'
+#' For each node X, walk the main path (DnHydroseq) to X's main-path neighbour: the next node down X's own
+#' flowline, or else the most upstream node on the first downstream flowline that carries a node.
+#' On every flowline passed before reaching the neighbour's flowline (the whole path if X has no neighbour),
+#' follow the side channel (DnMinorHyd != 0) and then its main path to the first flowline carrying a node.
+#' That flowline's most upstream node f is a candidate if f differs from the neighbour. Only the first
+#' split leading to each f is kept.
+#'
+#' @param points.df RICON points with NODENAME (or IDS), COMID and DIST_FROMHWKM. Nodes on one flowline are
+#'   ordered by DIST_FROMHWKM; exact ties keep their row order, as dplyr::arrange() does in create_network().
+#' @param nav output of make_nav(PlusFlowlineVAA)
+#' @param max_steps cap on flowlines walked from one start, as a guard against loops
+#'
+#' @return data.frame with FROM_NODE, TO_NODE, SPLIT_COMID (flowline where the side channel leaves) and
+#'   TO_ON_SIDE_CHANNEL (1 if TO's flowline has DIVERGENCE = 2; NA if nav has no DIVERGENCE)
+#'
+#' @export
+find_divergence_edges <- function(points.df, nav, max_steps = 1e5) {
+  pts  <- as.data.frame(points.df)
+  name <- as.character(if ("NODENAME" %in% names(pts)) pts$NODENAME else pts$IDS)
+
+  # integer positions instead of name lookups, so each step down the network is O(1)
+  key <- names(nav$dn)
+  dn  <- match(as.character(nav$dn),  key)            # NA = no downstream flowline
+  dnm <- match(as.character(nav$dnm), key)            # NA = no side channel
+  pos <- match(as.character(pts$COMID), key)
+  if (anyNA(pos)) stop(sum(is.na(pos)), " node COMIDs are not in the flowline table")
+  node_pos <- setNames(pos, name)
+
+  # nodes on each flowline, upstream to downstream
+  o     <- order(pts$DIST_FROMHWKM, seq_len(nrow(pts)))
+  on_fl <- split(name[o], pos[o])
+  first_node <- rep(NA_character_, length(key))
+  first_node[as.integer(names(on_fl))] <- vapply(on_fl, `[`, "", 1)
+  next_same <- setNames(rep(NA_character_, length(name)), name)
+  for (v in on_fl) if (length(v) > 1) next_same[v[-length(v)]] <- v[-1]
+
+  rows <- list()
+  for (i in seq_along(name)) {
+    x <- name[i]
+    if (!is.na(next_same[x])) next                  # neighbour on the same flowline: no split in between
+
+    # main path from X's flowline to the first downstream flowline with a node
+    path <- pos[i]; main <- NA_character_; d <- dn[pos[i]]; k <- 0
+    while (!is.na(d) && k < max_steps) {
+      path <- c(path, d)
+      if (!is.na(first_node[d])) { main <- first_node[d]; break }
+      d <- dn[d]; k <- k + 1
+    }
+    scan <- if (is.na(main)) path else path[-length(path)]
+
+    seen <- character(0)
+    for (p in scan) {
+      q <- dnm[p]
+      if (is.na(q)) next
+      f <- first_node[q]; k <- 0
+      while (is.na(f) && k < max_steps) {             # side channel, then its main path
+        q <- dn[q]
+        if (is.na(q)) break
+        f <- first_node[q]; k <- k + 1
+      }
+      if (!is.na(f) && (is.na(main) || f != main) && !(f %in% seen)) {
+        seen <- c(seen, f)
+        rows[[length(rows) + 1]] <- list(FROM_NODE = x, TO_NODE = f, SPLIT_COMID = as.numeric(key[p]))
+      }
+    }
+  }
+
+  out <- if (length(rows)) do.call(rbind.data.frame, c(rows, stringsAsFactors = FALSE)) else
+    data.frame(FROM_NODE = character(0), TO_NODE = character(0), SPLIT_COMID = numeric(0))
+  out$TO_ON_SIDE_CHANNEL <- if (is.null(nav$div)) rep(NA_integer_, nrow(out)) else
+    as.integer(nav$div[node_pos[out$TO_NODE]] %in% 2)
+  out <- out[order(out$FROM_NODE, out$TO_NODE), ]
+  rownames(out) <- NULL
+  out
+}

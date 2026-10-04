@@ -7,7 +7,8 @@ make_nav <- function(vaa) {
   key  <- as.character(vaa$COMID)
   list(dn  = setNames(unname(hs2c[as.character(vaa$DNHYDROSEQ)]), key),  # NA where DnHydroseq = 0
        dnm = setNames(unname(hs2c[as.character(vaa$DNMINORHYD)]), key),  # NA where no divergence
-       len = setNames(vaa$LENGTHKM, key))
+       len = setNames(vaa$LENGTHKM, key),
+       div = if ("DIVERGENCE" %in% names(vaa)) setNames(vaa$DIVERGENCE, key))  # 2 = minor (side) channel
 }
 
 #' route_between: COMIDs from from_comid to to_comid (inclusive), or NULL
