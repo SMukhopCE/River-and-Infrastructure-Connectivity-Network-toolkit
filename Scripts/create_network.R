@@ -309,7 +309,7 @@ dn_hw_nods <- hw_nodes %>%
   end.points <- points.df[end.node.ids,]
   
  com <- which(end.points$IDS %in% Edge_List$FROM_NODE) ; # this can happen because some nodes are visited for minor connection and major connection
- end.points <- end.points[-com,]
+ if (length(com)) end.points <- end.points[-com,]   # x[-integer(0), ] would drop every row
 
  # nodes with no edge and no terminal role (e.g. their only edge was an isolated-start edge,
  # dropped above): returned separately so every input node is accounted for
