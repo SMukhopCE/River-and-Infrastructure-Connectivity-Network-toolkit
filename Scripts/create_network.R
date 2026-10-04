@@ -310,13 +310,21 @@ dn_hw_nods <- hw_nodes %>%
   
  com <- which(end.points$IDS %in% Edge_List$FROM_NODE) ; # this can happen because some nodes are visited for minor connection and major connection
  end.points <- end.points[-com,]
- 
+
+ # nodes with no edge and no terminal role (e.g. their only edge was an isolated-start edge,
+ # dropped above): returned separately so every input node is accounted for
+ connected <- unique(c(as.character(Edge_List$FROM_NODE), as.character(Edge_List$TO_NODE), end.points$IDS))
+ isolated.points <- points.df[!points.df$NODENAME %in% connected, ]
+ if (nrow(isolated.points) > 0)
+   message(nrow(isolated.points), " node(s) have no network connection; see isolated_nodes")
+
  check1 <- length(as.character(unique(c(Edge_List$FROM_NODE))))
  check2 <- length(unique(c(end.points$IDS)))
  
 NN <- length(unique(c(as.character(Edge_List$TO_NODE), 
                  end.points$IDS,
-                 as.character(Edge_List$FROM_NODE))))
+                 as.character(Edge_List$FROM_NODE),
+                 isolated.points$NODENAME)))
  
 status = ifelse(NN == dim(points.df)[1], 'TRUE','Check logfile') 
   
@@ -326,6 +334,7 @@ status = ifelse(NN == dim(points.df)[1], 'TRUE','Check logfile')
               combined_Points = points.df,
               joined_flowline = Flowline.df, 
               terminal_nodes = end.points,
+              isolated_nodes = isolated.points,   # nodes with no edge (no route on NHDPlusV2)
               status = status,
               visited_flowline = NHDFlowlines_Visited, # for each edge (could be HUGE) 
               visited_index.list = visited_index.list, 
