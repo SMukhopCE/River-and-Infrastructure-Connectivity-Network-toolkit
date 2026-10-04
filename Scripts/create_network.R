@@ -3,13 +3,15 @@
 #' @param points 
 #' @param nodes 
 #' @param NHDdata 
-#' @param Flowline.df 
+#' @param Flowline.df
+#' @param approved_divergence data.frame with FROM_NODE, TO_NODE: side-channel edges to add
+#'   (A4 review, decision == "add"). NULL (default) adds none, so v1 results stay reproducible.
 #'
 #' @return
 #' @export
 #'
 #' @examples
-create_network <- function(points, nodes = NULL, NHDdata, Flowline.df = NULL ){
+create_network <- function(points, nodes = NULL, NHDdata, Flowline.df = NULL, approved_divergence = NULL){
   # Creates a complete network with all data 
   ## INPUT 
   # points : list of point data frames 
@@ -86,7 +88,7 @@ create_network <- function(points, nodes = NULL, NHDdata, Flowline.df = NULL ){
    
    if (length(tmp.index.list)>1) { # if more than one point
      for (j in 2:length(tmp.index.list)){
-       nodes[tmp.index.list[j], tmp.index.list[1:(j-1)]] <- 1 
+       nodes[tmp.index.list[j], tmp.index.list[j-1]] <- 1
      }
    } 
    # else {
@@ -201,9 +203,20 @@ dn_hw_nods <- hw_nodes %>%
  
   # Update nodes 
   nodes <- L1$initial_nodes
-  
   nodes[is.na(nodes)] <- 0
- 
+  nav <- make_nav(NHDdata$flowlines)
+
+  # side-channel (divergence) edges: find all, add only the approved ones
+  div_all <- find_divergence_edges(points.df, nav)
+  div_add <- if (is.null(approved_divergence)) div_all[0, ] else
+    dplyr::semi_join(div_all, approved_divergence, by = c("FROM_NODE", "TO_NODE"))
+  n_approved <- if (is.null(approved_divergence)) 0 else
+    nrow(dplyr::distinct(approved_divergence, FROM_NODE, TO_NODE))
+  if (nrow(div_add) < n_approved)
+    warning(n_approved - nrow(div_add), " approved side-channel edges are not found by find_divergence_edges()")
+  for (k in seq_len(nrow(div_add))) {
+    nodes[div_add$TO_NODE[k], div_add$FROM_NODE[k]] <- 1   # rows = child (TO), columns = parent (FROM)
+  }
  
 ####### completed network creation ############################
   sink()
@@ -220,7 +233,7 @@ dn_hw_nods <- hw_nodes %>%
   
   Edge_List <- Edge_List %>% dplyr::mutate(EDGE_LENGTHKM = NA) 
   NHDFlowlines_Visited <- list()
-  nav <- make_nav(NHDdata$flowlines)
+  
   for(i in 1 : dim(Edge_List)[1]){
     
     x <- create_edges(df = as.matrix(Edge_List[i,1:2]), 
@@ -240,7 +253,16 @@ dn_hw_nods <- hw_nodes %>%
   check_edge <- which(Edge_List$EDGE_LENGTHKM < 0)
   
   if(length(check_edge) > 0){Edge_List <- Edge_List[- check_edge,]}
-  # Remove edge with <0 length ! these are few duplicate edges 
+  # Remove edge with <0 length ! these are few duplicate edges
+
+  # drop edges whose FROM sits on a flowline with no downstream link (isolated starts; no route exists)
+  vaa <- NHDdata$flowlines
+  from_comid <- points.df$COMID[match(Edge_List$FROM_NODE, points.df$NODENAME)]
+  to_comid   <- points.df$COMID[match(Edge_List$TO_NODE,   points.df$NODENAME)]
+  isolated   <- (vaa$DNHYDROSEQ[match(from_comid, vaa$COMID)] %in% 0) & from_comid != to_comid
+  Edge_List  <- Edge_List[!isolated, ]
+  Edge_List$EDGE_TYPE <- ifelse(paste(Edge_List$FROM_NODE, Edge_List$TO_NODE) %in%
+                                paste(div_all$FROM_NODE, div_all$TO_NODE), "divergence", "main")
   
   
   # add more attributes from points.df  
@@ -293,7 +315,7 @@ dn_hw_nods <- hw_nodes %>%
  check2 <- length(unique(c(end.points$IDS)))
  
 NN <- length(unique(c(as.character(Edge_List$TO_NODE), 
-                 end.points$IDS, 
+                 end.points$IDS,
                  as.character(Edge_List$FROM_NODE))))
  
 status = ifelse(NN == dim(points.df)[1], 'TRUE','Check logfile') 
@@ -303,7 +325,7 @@ status = ifelse(NN == dim(points.df)[1], 'TRUE','Check logfile')
               connectivity = nodes,
               combined_Points = points.df,
               joined_flowline = Flowline.df, 
-              terminal_nodes = end.points, 
+              terminal_nodes = end.points,
               status = status,
               visited_flowline = NHDFlowlines_Visited, # for each edge (could be HUGE) 
               visited_index.list = visited_index.list, 
