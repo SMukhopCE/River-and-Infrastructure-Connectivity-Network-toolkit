@@ -3,7 +3,7 @@
 # Run with the working directory at RICON-toolkit/vignettes/:
 #   source("../tests/test_divergence_edges.R")
 # Pass: every expected pair found, no extra pairs, and SPLIT_COMID / TO_ON_SIDE_CHANNEL agree,
-# apart from the one documented exception below.
+# apart from the one documented exception below; and divergence_route() lengths match the Python side routes.
 #
 # Documented exception (accepted Oct 3, 2026): gauges 09428510 and 09428511 (Poston Wasteway) sit at the same
 # point on flowline 945030390. The side-channel pair to Point.654 belongs to whichever is second on that
@@ -51,6 +51,32 @@ only_known <- identical(paste(extra$FROM_NODE, extra$TO_NODE), known_extra) &&
   identical(paste(missing$FROM_NODE, missing$TO_NODE), known_missing)
 if (only_known) cat("\nThe extra/missing pair is the documented Poston Wasteway tie (see top of file).\n")
 
-test_divergence_ok <- nrow(got) == nrow(exp) && length(matched) == nrow(exp) - 1 && only_known &&
+test_pairs_ok <- nrow(got) == nrow(exp) && length(matched) == nrow(exp) - 1 && only_known &&
   nrow(bad_split) == 0 && nrow(bad_side) == 0
+
+# ---- side-route lengths (side-channel length fix, Oct 2026) ---------------------------------------------------
+# divergence_route() rebuilds each pair's route from SPLIT_COMID. Its length (DISTTONODE of FROM + flowlines in
+# between + DISTFROMNODE of TO) must match the independent Python side routes for the 209 side-channel edges of
+# the A7 trial (validation/trial/side_length_compare.csv, column side_km) to within 0.001 km.
+side_file <- "../../validation/trial/side_length_compare.csv"
+nodes_all <- rbind(nid_df[, c("IDS", "COMID", "DISTTONODE", "DISTFROMNODE")],
+                   sites_df[, c("IDS", "COMID", "DISTTONODE", "DISTFROMNODE")])
+comid <- setNames(nodes_all$COMID, nodes_all$IDS)
+d_to  <- setNames(nodes_all$DISTTONODE, nodes_all$IDS); d_from <- setNames(nodes_all$DISTFROMNODE, nodes_all$IDS)
+py <- read.csv(side_file, stringsAsFactors = FALSE)
+k  <- match(paste(py$FROM_NODE, py$TO_NODE), k_got)
+r_km <- sapply(seq_len(nrow(py)), function(i) {
+  if (is.na(k[i])) return(NA_real_)
+  g <- got[k[i], ]
+  p <- divergence_route(comid[[g$FROM_NODE]], g$SPLIT_COMID, comid[[g$TO_NODE]], nav)
+  if (is.null(p)) return(NA_real_)
+  mid <- p[-c(1, length(p))]
+  (d_to[[g$FROM_NODE]] + 1000 * sum(nav$len[mid]) + d_from[[g$TO_NODE]]) / 1000
+})
+len_diff <- abs(r_km - py$side_km)
+cat(sprintf("\nside-route lengths: %d of %d rebuilt; max |diff| from the Python side routes %.1e km\n",
+            sum(!is.na(r_km)), nrow(py), max(len_diff, na.rm = TRUE)))
+test_lengths_ok <- !anyNA(r_km) && max(len_diff) < 0.001
+
+test_divergence_ok <- test_pairs_ok && test_lengths_ok
 cat(if (test_divergence_ok) "\nPASS\n" else "\nFAIL\n")
