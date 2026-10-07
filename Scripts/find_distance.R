@@ -57,7 +57,7 @@ route_between <- function(from_comid, to_comid, nav, it.max = 1e5) {
 #'
 #' @examples
 create_edges <- function(df, nodeinfo,NHDdata, 
-                         Flowline.df,it.max = 200,nav=NULL){ 
+                         Flowline.df,it.max = 200,nav=NULL,path=NULL){ 
   
   if(is.data.frame(df)){
     from_node <- df[1] %>% mutate_if(is.factor,as.character)
@@ -90,7 +90,16 @@ create_edges <- function(df, nodeinfo,NHDdata,
                       dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x")))
        
   
-  if(from_node_attr$COMID == to_node_attr$COMID){
+  if (!is.null(path)) {
+    # side-channel edge: sum the flowlines on the given route (from divergence_route()),
+    # whatever the levelpaths, so the length follows the side channel the edge stands for
+    mid <- path[-c(1, length(path))]
+    flowlines_btw <- PlusFlowlineVAA %>% dplyr::filter(COMID %in% as.numeric(mid))
+    len_lines_bw  <- 1000 * sum(nav$len[mid])                      # metres
+    from_node_dist <- nodeinfo %>% dplyr::filter(NODENAME %in% c(from_node)) %>% dplyr::select(DISTTONODE)
+    to_node_dist   <- nodeinfo %>% dplyr::filter(NODENAME %in% c(to_node))   %>% dplyr::select(DISTFROMNODE)
+    EdgeLengthKM  <- 0.001 * (unlist(to_node_dist) + len_lines_bw + unlist(from_node_dist))
+  } else if(from_node_attr$COMID == to_node_attr$COMID){
     # On same flowline : just substract distance from one end 
     
     from_node_dist <- nodeinfo %>% dplyr::filter(NODENAME %in% c(from_node)) %>% 

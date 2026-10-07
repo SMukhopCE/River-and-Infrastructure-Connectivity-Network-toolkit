@@ -1,3 +1,32 @@
+#' divergence_route: COMIDs of the side-channel route from from_comid to to_comid: the main path down to
+#' split_comid, onto the side channel (DnMinorHyd of the split), then that channel's main path to to_comid.
+#' This is the route find_divergence_edges() follows, so SPLIT_COMID from its output rebuilds it.
+#' Returns NULL with a warning if to_comid isn't reached.
+#'
+#' @param from_comid,split_comid,to_comid flowline COMIDs
+#' @param nav output of make_nav(PlusFlowlineVAA)
+#' @param max_steps cap on flowlines walked, as a guard against loops
+#'
+#' @export
+divergence_route <- function(from_comid, split_comid, to_comid, nav, max_steps = 1e5) {
+  from <- as.character(from_comid); split <- as.character(split_comid); to <- as.character(to_comid)
+  path <- from; cur <- from; k <- 0
+  while (cur != split) {                                   # main path down to the split flowline
+    cur <- as.character(nav$dn[cur]); k <- k + 1
+    if (is.na(cur) || k > max_steps) { warning("split ", split, " not on the main path below ", from); return(NULL) }
+    path <- c(path, cur)
+  }
+  cur <- as.character(nav$dnm[cur])                        # onto the side channel
+  if (is.na(cur)) { warning("no side channel at ", split); return(NULL) }
+  path <- c(path, cur); k <- 0
+  while (cur != to) {                                      # down the side channel's main path
+    cur <- as.character(nav$dn[cur]); k <- k + 1
+    if (is.na(cur) || k > max_steps) { warning(to, " not reached from side channel at ", split); return(NULL) }
+    path <- c(path, cur)
+  }
+  path
+}
+
 #' find_divergence_edges: side-channel (divergence) connections between RICON nodes
 #'
 #' For each node X, walk the main path (DnHydroseq) to X's main-path neighbour: the next node down X's own

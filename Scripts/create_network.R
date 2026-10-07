@@ -234,13 +234,20 @@ dn_hw_nods <- hw_nodes %>%
   Edge_List <- Edge_List %>% dplyr::mutate(EDGE_LENGTHKM = NA) 
   NHDFlowlines_Visited <- list()
   
+  # side-channel edges are measured along their own side route (divergence_route())
+  div_key   <- paste(div_all$FROM_NODE, div_all$TO_NODE)
+  node_comid <- setNames(points.df$COMID, points.df$NODENAME)
   for(i in 1 : dim(Edge_List)[1]){
     
+    k <- match(paste(Edge_List$FROM_NODE[i], Edge_List$TO_NODE[i]), div_key)
+    side_path <- if (is.na(k)) NULL else
+      divergence_route(node_comid[[as.character(div_all$FROM_NODE[k])]], div_all$SPLIT_COMID[k],
+                       node_comid[[as.character(div_all$TO_NODE[k])]], nav)
     x <- create_edges(df = as.matrix(Edge_List[i,1:2]), 
                       nodeinfo = points.df, 
                       NHDdata = NHDdata, 
                       Flowline.df = Flowline.df,
-                      nav=nav)
+                      nav=nav, path = side_path)
     
     Edge_List$EDGE_LENGTHKM[i] <- x$EDGELENGTH 
     NHDFlowlines_Visited[[i]] <- x$NHDflowlines_btw
