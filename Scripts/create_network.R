@@ -174,10 +174,15 @@ dn_hw_nods <- hw_nodes %>%
   dn_nodes <- points.df %>% filter(NODENAME %in% visited.nodes) %>% 
     group_by(LEVELPATHI) %>% top_n(1,DIST_FROMHWKM)
   
-  missed_nodes <- points.df %>% filter(NODENAME %in% missing_FromNode) %>% 
+  missed_nodes <- points.df %>% filter(NODENAME %in% names(missing_FromNode)) %>% 
     group_by(LEVELPATHI) %>% arrange(DIST_FROMHWKM) 
   
-  sub_df <- bind_rows(sub_df, dn_nodes, missed_nodes) 
+  # every node on a levelpath that still has a missed node or a node with no downstream edge, so the chain along
+  # that levelpath is complete (levelpaths that start at a divergence have no headwater and miss step 2)
+  lp_open  <- unique(points.df$LEVELPATHI[points.df$NODENAME %in% c(missed.nodes, names(missing_FromNode))])
+  lp_nodes <- points.df %>% filter(LEVELPATHI %in% lp_open)
+  sub_df <- bind_rows(sub_df, dn_nodes, missed_nodes, lp_nodes) %>% 
+    dplyr::distinct(NODENAME, .keep_all = TRUE)  # a node can be in more than one of these
   # points to start moving downstream at 
   sub_df <- sub_df %>% group_by(LEVELPATHI) %>% arrange(DIST_FROMHWKM) 
   
