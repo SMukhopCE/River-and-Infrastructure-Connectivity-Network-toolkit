@@ -104,3 +104,74 @@ find_divergence_edges <- function(points.df, nav, max_steps = 1e5) {
   rownames(out) <- NULL
   out
 }
+
+#' side_channel_route: COMIDs of a downstream route from from_comid to to_comid that may take several side channels
+#' (DnMinorHyd) and does not pass a flowline in avoid. Breadth first (fewest flowlines), main path tried first at
+#' each step. Used for approved side-channel edges that need more than one side channel, which
+#' find_divergence_edges() (one side channel) does not return. Returns NULL if there is no such route.
+#'
+#' @param from_comid,to_comid flowline COMIDs
+#' @param nav output of make_nav(PlusFlowlineVAA)
+#' @param avoid COMIDs of flowlines not to enter (the flowlines of other RICON nodes)
+#'
+#' @export
+side_channel_route <- function(from_comid, to_comid, nav, avoid = numeric(0)) {
+  key  <- names(nav$dn)
+  dn   <- match(as.character(nav$dn),  key)
+  dnm  <- match(as.character(nav$dnm), key)
+  from <- match(as.character(from_comid), key)
+  to   <- match(as.character(to_comid),   key)
+  if (is.na(from) || is.na(to)) return(NULL)
+  blocked <- rep(FALSE, length(key))
+  blocked[stats::na.omit(match(as.character(avoid), key))] <- TRUE
+  blocked[c(from, to)] <- FALSE
+  prev <- integer(length(key)); prev[from] <- -1L
+  queue <- from; head <- 1L
+  while (head <= length(queue)) {
+    cur <- queue[head]; head <- head + 1L
+    for (nxt in c(dn[cur], dnm[cur])) {
+      if (is.na(nxt) || prev[nxt] != 0L || blocked[nxt]) next
+      prev[nxt] <- cur
+      if (nxt == to) {
+        p <- to
+        while (p[1] != from) p <- c(prev[p[1]], p)
+        return(key[p])
+      }
+      queue <- c(queue, nxt)
+    }
+  }
+  NULL
+}
+
+#' main_path_next: the next RICON node down the main path (DnHydroseq) from the last node of some levelpaths
+#'
+#' For the most downstream node on each levelpath, walk the main path to the first flowline that carries a node
+#' and take that flowline's most upstream node.
+#'
+#' @param points.df RICON points with NODENAME, COMID, LEVELPATHI and DIST_FROMHWKM
+#' @param nav output of make_nav(PlusFlowlineVAA)
+#' @param levelpaths LEVELPATHI values to do
+#' @param max_steps cap on flowlines walked, as a guard against loops
+#'
+#' @return data.frame with FROM_NODE, TO_NODE (levelpaths whose main path reaches no other node are left out)
+#'
+#' @export
+main_path_next <- function(points.df, nav, levelpaths, max_steps = 1e5) {
+  pts  <- as.data.frame(points.df)
+  key  <- names(nav$dn)
+  dn   <- match(as.character(nav$dn), key)
+  pos  <- match(as.character(pts$COMID), key)
+  o    <- order(pts$DIST_FROMHWKM, seq_len(nrow(pts)))         # upstream to downstream
+  first_node <- rep(NA_character_, length(key))
+  for (i in rev(o)) if (!is.na(pos[i])) first_node[pos[i]] <- as.character(pts$NODENAME[i])
+  from <- integer(0)
+  for (lp in levelpaths) { on_lp <- o[pts$LEVELPATHI[o] %in% lp]; from <- c(from, on_lp[length(on_lp)]) }
+  out <- lapply(from, function(i) {
+    d <- dn[pos[i]]; k <- 0
+    while (!is.na(d) && is.na(first_node[d]) && k < max_steps) { d <- dn[d]; k <- k + 1 }
+    if (is.na(d) || is.na(first_node[d])) return(NULL)
+    data.frame(FROM_NODE = as.character(pts$NODENAME[i]), TO_NODE = first_node[d], stringsAsFactors = FALSE)
+  })
+  out <- do.call(rbind, out)
+  if (is.null(out)) data.frame(FROM_NODE = character(0), TO_NODE = character(0)) else out
+}

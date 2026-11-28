@@ -211,14 +211,34 @@ dn_hw_nods <- hw_nodes %>%
   nodes[is.na(nodes)] <- 0
   nav <- make_nav(NHDdata$flowlines)
 
+  # levelpaths with no headwater flowline miss step 3, so their last node is only traced by the minor pass, which can
+  # leave by a side channel and never record the main-path edge. Add that edge (the side-channel edge is kept).
+  lp_nohw   <- setdiff(unique(points.df$LEVELPATHI), hwflowlines$LEVELPATHI)
+  main_next <- main_path_next(points.df, nav, lp_nohw)
+  for (k in seq_len(nrow(main_next))) nodes[main_next$TO_NODE[k], main_next$FROM_NODE[k]] <- 1
+
   # side-channel (divergence) edges: find all, add only the approved ones
   div_all <- find_divergence_edges(points.df, nav)
   div_add <- if (is.null(approved_divergence)) div_all[0, ] else
     dplyr::semi_join(div_all, approved_divergence, by = c("FROM_NODE", "TO_NODE"))
   n_approved <- if (is.null(approved_divergence)) 0 else
     nrow(dplyr::distinct(approved_divergence, FROM_NODE, TO_NODE))
-  if (nrow(div_add) < n_approved)
-    warning(n_approved - nrow(div_add), " approved side-channel edges are not found by find_divergence_edges()")
+  # approved pairs that need more than one side channel: find_divergence_edges() does not return them. If the pair is
+  # already linked, it is retyped and measured along side_channel_route(), which does not pass another node's flowline
+  side_paths <- list()
+  if (!is.null(approved_divergence)) {
+    more <- dplyr::distinct(dplyr::anti_join(approved_divergence, div_all, by = c("FROM_NODE", "TO_NODE")), FROM_NODE, TO_NODE)
+    for (k in seq_len(nrow(more))) {
+      f <- as.character(more$FROM_NODE[k]); t <- as.character(more$TO_NODE[k])
+      if (!(f %in% node_names && t %in% node_names) || !nodes[t, f] %in% 1) next
+      fc <- points.df$COMID[match(f, points.df$NODENAME)]; tc <- points.df$COMID[match(t, points.df$NODENAME)]
+      path <- side_channel_route(fc, tc, nav, avoid = points.df$COMID)
+      if (!is.null(path)) side_paths[[paste(f, t)]] <- path
+    }
+  }
+  n_found <- nrow(div_add) + length(side_paths)
+  if (n_found < n_approved)
+    warning(n_approved - n_found, " approved side-channel edges are not found by find_divergence_edges()")
   for (k in seq_len(nrow(div_add))) {
     nodes[div_add$TO_NODE[k], div_add$FROM_NODE[k]] <- 1   # rows = child (TO), columns = parent (FROM)
   }
@@ -244,8 +264,9 @@ dn_hw_nods <- hw_nodes %>%
   node_comid <- setNames(points.df$COMID, points.df$NODENAME)
   for(i in 1 : dim(Edge_List)[1]){
     
-    k <- match(paste(Edge_List$FROM_NODE[i], Edge_List$TO_NODE[i]), div_key)
-    side_path <- if (is.na(k)) NULL else
+    pair <- paste(Edge_List$FROM_NODE[i], Edge_List$TO_NODE[i])
+    k <- match(pair, div_key)
+    side_path <- if (pair %in% names(side_paths)) side_paths[[pair]] else if (is.na(k)) NULL else
       divergence_route(node_comid[[as.character(div_all$FROM_NODE[k])]], div_all$SPLIT_COMID[k],
                        node_comid[[as.character(div_all$TO_NODE[k])]], nav)
     x <- create_edges(df = as.matrix(Edge_List[i,1:2]), 
@@ -272,9 +293,10 @@ dn_hw_nods <- hw_nodes %>%
   from_comid <- points.df$COMID[match(Edge_List$FROM_NODE, points.df$NODENAME)]
   to_comid   <- points.df$COMID[match(Edge_List$TO_NODE,   points.df$NODENAME)]
   isolated   <- (vaa$DNHYDROSEQ[match(from_comid, vaa$COMID)] %in% 0) & from_comid != to_comid
+  lost_start <- as.character(Edge_List$FROM_NODE[isolated])
   Edge_List  <- Edge_List[!isolated, ]
   Edge_List$EDGE_TYPE <- ifelse(paste(Edge_List$FROM_NODE, Edge_List$TO_NODE) %in%
-                                paste(div_all$FROM_NODE, div_all$TO_NODE), "divergence", "main")
+                                c(paste(div_all$FROM_NODE, div_all$TO_NODE), names(side_paths)), "divergence", "main")
   
   
   # add more attributes from points.df  
@@ -322,6 +344,11 @@ dn_hw_nods <- hw_nodes %>%
   
  com <- which(end.points$IDS %in% Edge_List$FROM_NODE) ; # this can happen because some nodes are visited for minor connection and major connection
  if (length(com)) end.points <- end.points[-com,]   # x[-integer(0), ] would drop every row
+
+ # nodes whose only downstream edge was an isolated-start edge (dropped above) but that still have an upstream
+ # neighbour end their chain: list them as terminal
+ lost_start <- setdiff(intersect(lost_start, as.character(Edge_List$TO_NODE)), c(as.character(Edge_List$FROM_NODE), end.points$IDS))
+ end.points <- rbind(end.points, points.df[points.df$NODENAME %in% lost_start, ])
 
  # nodes with no edge and no terminal role (e.g. their only edge was an isolated-start edge,
  # dropped above): returned separately so every input node is accounted for
