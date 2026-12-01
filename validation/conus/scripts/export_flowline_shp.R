@@ -1,7 +1,7 @@
 # export_flowline_shp.R -- write one NHDPlusV2 flowline shapefile per VPU from the HydroShare NHD_data_<VPU>.RData.
 #
 # Usage: Rscript export_flowline_shp.R <VPU> [<VPU> ...]     e.g.  Rscript export_flowline_shp.R 09 13
-# Writes validation/conus/results/<region>/NHDFlowline_<VPU>.shp (+ .shx .dbf .prj .cpg), EPSG:4269, UTF-8:
+# Writes $RICON_DATA/validation/conus/results/<region>/NHDFlowline_<VPU>.shp (+ .shx .dbf .prj .cpg), EPSG:4269, UTF-8:
 #   every feature of NHDFlowline (get("NHD_", e)$NHDFlowline, SpatialLinesDataFrame, NAD83 longlat) with its own
 #   attributes (upper-case names) plus HYDROSEQ, DNHYDROSEQ, DNMINORHYD, LEVELPATHI, TERMINALPA, STREAMORDE, DIVERGENCE,
 #   ARBOLATESU, TOTDASQKM, PATHLENGTH from PlusFlowlineVAA, joined by COMID. Flowlines with no VAA row (NHDPlusV2 has
@@ -12,7 +12,7 @@
 suppressPackageStartupMessages({ library(sf); library(sp) })
 args <- commandArgs(TRUE)
 here <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
-conus <- dirname(here)
+conus <- file.path(Sys.getenv("RICON_DATA", file.path(here, "..", "..", "data")), "validation", "conus")   # data; see validation/README.md
 src <- file.path(conus, "00_hydroshare", "d31bf19dbd5042b5960e374e9c9b2e94", "data", "contents", "processed_NHDPlusv2_data")
 region <- c("01" = "NE", "02" = "MA", "03N" = "SA_VPU_03N", "03S" = "SA_VPU_03S", "03W" = "SA_VPU_03W", "04" = "GL",
             "05" = "MS_VPU_05", "06" = "MS_VPU_06", "07" = "MS_VPU_07", "08" = "MS_VPU_08", "09" = "SR",

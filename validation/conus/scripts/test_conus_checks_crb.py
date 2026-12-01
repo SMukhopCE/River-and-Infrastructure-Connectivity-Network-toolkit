@@ -1,6 +1,6 @@
 """
 test_conus_checks_crb.py -- run conus_min_checks.analyse() on the CONUS CO region (= published CRB v1) and compare with the Phase A results
-(validation/results/v3_edges_final.csv). Usage: python3 -I test_conus_checks_crb.py
+($RICON_DATA/validation/results/v3_edges_final.csv). Usage: python3 -I test_conus_checks_crb.py
 
 Expected (validation report): 3,092 edges; 14 skip, 14 isolated-start; topology class identical edge by edge;
 one-levelpath edges all within tolerance (1,379); cross-levelpath 397 of 1,699; M3 status ok equals v3 length_ok
@@ -13,7 +13,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import conus_min_checks as cm
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 # The bag's CO region is the published CRB v1 (identical to the top-level Draingage_area_CO/), so this runs the same
 # code path as any CONUS region: CombinedPtsInfo.csv nodes, VAA from NHD_data_14 + NHD_data_15.
 nodes = pd.read_csv(os.path.join(cm.region_dir("CO"), "CombinedPtsInfo.csv"), dtype=cm.STR)
@@ -22,7 +21,7 @@ vaa = cm.load_vaa("CO")
 edges, term, iso = cm.load_run("CO", "v1")
 net = cm.Net(vaa, nodes)
 m1, E, S = cm.analyse(net, nodes, edges, term, iso)
-ref = pd.read_csv(os.path.join(ROOT, "validation", "results", "v3_edges_final.csv"), dtype=cm.STR)
+ref = pd.read_csv(os.path.join(cm.VAL, "results", "v3_edges_final.csv"), dtype=cm.STR)
 ref["length_ok"] = ref.length_ok.astype(str).eq("True")
 M = E.merge(ref[["FROM_NODE", "TO_NODE", "topology_class", "length_ok", "ref_len_km", "n_levelpaths"]],
             on=["FROM_NODE", "TO_NODE"], suffixes=("", "_v3"))

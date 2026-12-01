@@ -5,7 +5,7 @@ a8_check.py -- step A8: re-run the Phase A checks on the A7 trial edge list and 
    argument names an inputs folder (nid_df_v2.csv, sites_df_v2.csv from v2_build_inputs.py), the nodes from those
    inputs to trial/nodes_v2<suffix>.csv, so the reference places re-snapped nodes where the run did.
 2. Runs v3_edges, v3b, v3c, v3e, v3f with RICON_EDGES_CSV / RICON_NODES_CSV / RICON_TERM_CSV / RICON_RES
-   pointing at the trial files, so the outputs go to validation/results_trial/ and results/ is untouched.
+   pointing at the trial files, so the outputs go to results_trial<suffix>/ in the run folder and results/ is untouched.
 3. Checks (expected values from the steps doc and the Oct 3 dry run):
    - edges = 3,061 + N (N = A4 "add" answers), and the edge set = dry-run set + the N approved pairs;
    - acyclic, no self-loops, no duplicates, every endpoint is a node;
@@ -14,20 +14,23 @@ a8_check.py -- step A8: re-run the Phase A checks on the A7 trial edge list and 
    - no skip edges and no isolated-start edges;
    - 100% of lengths within tolerance (<= 0.1 km or <= 1% of the route length);
    - key distances unchanged; edges shared with the dry run have identical lengths.
-Run from validation/trial/. Optional argument: an output suffix (e.g. _fix153) to check that variant of the trial;
-its Phase A outputs then go to validation/results_trial<suffix>/.
+Run from the run folder (the folder holding EdgeList_v2_trial<suffix>.csv, terminal_nodes_..., isolated_nodes_...,
+e.g. $RICON_DATA/validation/trial/final_1c_v2/). The dry run is read from $RICON_DATA/validation/trial/.
+Optional argument: an output suffix (e.g. _final_1c_v2) to check that variant of the trial; its Phase A outputs
+then go to results_trial<suffix>/ in the run folder.
 """
 import json, os, subprocess, sys
 import pandas as pd
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-VAL = os.path.dirname(HERE); ROOT = os.path.dirname(VAL)
-SCRIPTS = os.path.join(VAL, "scripts")
+SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts")
+sys.path.insert(0, SCRIPTS)
+from common import ROOT, VAL                     # $RICON_DATA and $RICON_DATA/validation
+HERE = os.getcwd()                               # the run folder
 SFX = sys.argv[1] if len(sys.argv) > 1 else ""
-OUT = os.path.join(VAL, "results_trial" + SFX)
+OUT = os.path.join(HERE, "results_trial" + SFX)
 TRIAL = os.path.join(HERE, f"EdgeList_v2_trial{SFX}.csv")
-DRY = os.path.join(HERE, "EdgeList_v2_dryrun.csv")
+DRY = os.path.join(VAL, "trial", "EdgeList_v2_dryrun.csv")
 
 nodes = pd.read_csv(os.path.join(ROOT, "Draingage_area_CO", "CombinedPtsInfo.csv"))
 INPUTS = sys.argv[2] if len(sys.argv) > 2 else None

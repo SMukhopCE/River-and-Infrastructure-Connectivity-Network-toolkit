@@ -2,12 +2,14 @@
 compare_vs_final_1c.py -- 1C re-run with the 2 side-channel pairs approved in the 1C review (Shana, Nov 28) vs final_1c.
 Expected: the 2 new divergence edges and nothing else changed (edges, lengths, types, terminal and isolated nodes);
 both new edges within tolerance of the Python side-route length (results_trial_final_1c_v2/v3_edges_final.csv).
-Run from validation/trial/final_1c_v2/ after run_a8_final_1c_v2.sh.
+Run from the final_1c_v2 run folder ($RICON_DATA/validation/trial/final_1c_v2/) after a8_check.py _final_1c_v2.
 """
-import os
+import os, sys
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OLD = os.path.join(os.path.dirname(HERE), "final_1c")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+from common import VAL                            # $RICON_DATA/validation
+HERE = os.getcwd(); OLD = os.path.join(VAL, "trial", "final_1c")
 NEW_PAIRS = {("Point.09399000", "Point.09400350"), ("Point.253", "Point.739")}
 T = pd.read_csv(os.path.join(HERE, "EdgeList_v2_trial_final_1c_v2.csv"))
 P = pd.read_csv(os.path.join(OLD, "EdgeList_v2_trial_final_1c.csv"))

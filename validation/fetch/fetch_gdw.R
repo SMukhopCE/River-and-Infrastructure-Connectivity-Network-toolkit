@@ -5,7 +5,10 @@
 # Filter: CRB bounding box (spatial filter applied by GDAL during the read). Barrier points only.
 # Output: 00_reference/gdw_crb.gpkg, layer gdw_barriers.
 
-source("~/Documents/ongoing_work/RICON_to_geospatial/validation/fetch/fetch_common.R")
+# Folder of this script (Rscript, or source() / "Source" in RStudio)
+here <- local({ f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f)) dirname(normalizePath(f)) else dirname(normalizePath(sys.frame(1)$ofile)) })
+source(file.path(here, "fetch_common.R"))
 dataset  <- "gdw"
 out_file <- file.path(ref_d, "gdw_crb.gpkg")
 api      <- "https://api.figshare.com/v2/articles/25988293"

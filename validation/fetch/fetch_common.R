@@ -12,9 +12,11 @@ Sys.setenv(VSI_CACHE = "FALSE",                    # GDAL: no in-memory block ca
            GDAL_HTTP_TIMEOUT = "120")
 options(timeout = 600)
 
-root    <- normalizePath("~/Documents/ongoing_work/RICON_to_geospatial/validation")
-fetch_d <- file.path(root, "fetch")
-ref_d   <- file.path(root, "00_reference"); dir.create(ref_d, showWarnings = FALSE)
+# Code: this folder (`here`, set by the calling fetch script). Data: $RICON_DATA/validation/00_reference, where
+# RICON_DATA is the CRB data folder (default: validation/data in the toolkit repository; see validation/README.md).
+fetch_d <- here
+root    <- file.path(Sys.getenv("RICON_DATA", file.path(dirname(fetch_d), "data")), "validation")
+ref_d   <- file.path(root, "00_reference"); dir.create(ref_d, recursive = TRUE, showWarnings = FALSE)
 man_f   <- file.path(ref_d, "manifest.csv")
 
 if (!exists("ricon_force")) ricon_force <- "--force" %in% commandArgs(trailingOnly = TRUE)

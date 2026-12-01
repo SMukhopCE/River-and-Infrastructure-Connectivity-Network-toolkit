@@ -2,10 +2,12 @@
 #
 # Same inputs as the A7 trial (West Park, Point.1036, removed) but approved_divergence = NULL.
 # Expected: 3,092 - 3 (West Park) + 2 (rewired) - 14 (isolated starts) - 14 (skip edges) = 3,063 edges.
-# Run from validation/trial/ (create_network() writes logfile.txt to the working directory). About 20 min.
+# Run from $RICON_DATA/validation/trial/ (create_network() writes logfile.txt to the working directory):
+# Rscript <path>/run_dryrun.R. About 20 min.
 
 suppressPackageStartupMessages({ library(dplyr); library(stringr); library(reshape2); library(sf) })
-tk <- normalizePath("../../RICON-toolkit")
+here <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+tk   <- normalizePath(file.path(here, "..", ".."))                       # the toolkit repository
 for (f in list.files(file.path(tk, "Scripts"), pattern = "\\.R$", full.names = TRUE)) try(source(f))
 load(file.path(tk, "vignettes/11849157/NHD_data.RData"))
 

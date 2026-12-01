@@ -30,8 +30,8 @@ from pyproj import Geod, Transformer
 from shapely.geometry import shape, Point
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VAL = os.path.dirname(HERE)
-sys.path.insert(0, os.path.join(VAL, "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
+from common import VAL                                         # $RICON_DATA/validation
 from snap_points import snap                                  # noqa: E402
 
 REF = os.path.join(VAL, "00_reference")

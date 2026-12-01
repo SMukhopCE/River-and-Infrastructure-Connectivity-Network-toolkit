@@ -19,7 +19,7 @@ from functools import lru_cache
 from pyproj import Transformer
 from shapely import LineString, Point
 from common import *
-sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)                  # shp_reader, gpkg_writer
 from shp_reader import iter_shp_geometries
 
 UTM = "+proj=utm +zone=12 +ellps=WGS84"        # as in the toolkit (zone 12 for the whole basin)
@@ -64,7 +64,7 @@ def snap(lon, lat, comid):
 
 def validate():
     """Recompute every v1 node on its published flowline; returns a table of differences."""
-    tk = os.path.join(ROOT, "RICON-toolkit", "vignettes", "11849157")
+    tk = os.path.join(TOOLKIT, "vignettes", "11849157")
     v1 = pd.concat([pd.read_csv(os.path.join(tk, "nid_df.csv")), pd.read_csv(os.path.join(tk, "sites_df.csv"))])
     rows = []
     for r in v1.itertuples():

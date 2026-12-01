@@ -17,7 +17,9 @@ import json, os, sys, time, urllib.request, urllib.parse, zipfile
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SSB = os.path.join(os.path.dirname(HERE), "streamstats_batch")
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "scripts"))
+from common import VAL                                         # $RICON_DATA/validation
+SSB = os.path.join(VAL, "streamstats_batch")
 API = "https://streamstats.usgs.gov/batchprocessor/batch/?"
 DONE, FAILED = {"3", "7"}, {"4", "5", "6", "8"}
 

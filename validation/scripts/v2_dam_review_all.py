@@ -15,7 +15,7 @@ Distances are planar (local equirectangular). Run from validation/scripts/.
 """
 import sys, math, shutil, sqlite3, struct
 from common import *
-sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)                  # shp_reader, gpkg_writer
 from shp_reader import iter_shp_geometries
 from gpkg_writer import GeoPackageWriter, point_blob, linestring_blob
 

@@ -30,7 +30,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from shapely import LineString, STRtree, box
 from common import *
-sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)                  # shp_reader, gpkg_writer
 from shp_reader import iter_shp_geometries
 
 SSB = os.path.join(VAL, "streamstats_batch")

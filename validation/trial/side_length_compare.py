@@ -4,7 +4,8 @@ For every EDGE_TYPE = "divergence" edge in the A7 trial, rebuild the side route 
 defines it (main path from FROM to the split flowline, onto the side channel, then that channel's main path to the
 first flowline with a node), and compare its length with the trial's EDGE_LENGTHKM.
 Length formula as everywhere else: DISTTONODE(FROM) + LengthKM of the flowlines in between + DISTFROMNODE(TO).
-Output: side_length_compare.csv (one row per divergence edge). Run from validation/trial/.
+Output: side_length_compare.csv (one row per divergence edge) in the working directory. Run from
+$RICON_DATA/validation/trial/. The copy next to this script is the reference table tests/test_divergence_edges.R reads.
 """
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 from common import *

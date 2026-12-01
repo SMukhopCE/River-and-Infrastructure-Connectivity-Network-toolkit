@@ -9,13 +9,13 @@ Writes far_snap_review/: far_snap_nodes.csv (one row per node, decision/note col
   fs_snap_link  line from the node to that point
   fs_flowline   the assigned flowline (geometry from work/geom/<REGION>.csv)
   fs_v1_edges   v1 edges into or out of the node (straight lines, v1 EDGE_LENGTHKM)
-Refuses to overwrite the sheet once a decision is filled in. Run from validation/conus/.
+Refuses to overwrite the sheet once a decision is filled in. Data in $RICON_DATA/validation/conus/.
 """
 import csv, glob, math, os, shutil, sys
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))
+from common import VAL                       # $RICON_DATA/validation (see validation/README.md)
 from gpkg_writer import GeoPackageWriter, point_blob, linestring_blob
-C = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+C = os.path.join(VAL, "conus")
 BAG = os.path.join(C, "00_hydroshare", "d31bf19dbd5042b5960e374e9c9b2e94", "data", "contents")
 OUT = os.path.join(C, "far_snap_review"); os.makedirs(OUT, exist_ok=True)
 SHEET = os.path.join(OUT, "far_snap_nodes.csv")

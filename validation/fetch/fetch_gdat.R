@@ -6,7 +6,10 @@
 # Filter: CRB bounding box (spatial filter applied by GDAL during the read).
 # Output: 00_reference/gdat_crb.gpkg, layer gdat_dams.
 
-source("~/Documents/ongoing_work/RICON_to_geospatial/validation/fetch/fetch_common.R")
+# Folder of this script (Rscript, or source() / "Source" in RStudio)
+here <- local({ f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f)) dirname(normalizePath(f)) else dirname(normalizePath(sys.frame(1)$ofile)) })
+source(file.path(here, "fetch_common.R"))
 dataset  <- "gdat"
 out_file <- file.path(ref_d, "gdat_crb.gpkg")
 api      <- "https://zenodo.org/api/records/7616852"

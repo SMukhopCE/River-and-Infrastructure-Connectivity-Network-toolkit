@@ -5,7 +5,10 @@
 # Filter: the RICON gauge IDs.
 # Output: 00_reference/swim_crb.parquet (all SWIM attributes; lon/lat are the snapped location).
 
-source("~/Documents/ongoing_work/RICON_to_geospatial/validation/fetch/fetch_common.R")
+# Folder of this script (Rscript, or source() / "Source" in RStudio)
+here <- local({ f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f)) dirname(normalizePath(f)) else dirname(normalizePath(sys.frame(1)$ofile)) })
+source(file.path(here, "fetch_common.R"))
 dataset  <- "swim"
 out_file <- file.path(ref_d, "swim_crb.parquet")
 item     <- "5ebe92af82ce476925e44b8f"

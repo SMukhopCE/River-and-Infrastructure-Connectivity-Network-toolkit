@@ -1,16 +1,26 @@
 """
-common.py -- shared loaders for the RICON validation scripts (Phase A).
+common.py -- shared paths and loaders for the RICON validation scripts.
 
-Pure Python + pandas/numpy. Reads the RICON CRB inputs from the parent
-RICON_to_geospatial folder; never modifies them.
+Pure Python + pandas/numpy. Reads the RICON CRB data; never modifies the published files.
+
+Where the data lives: one setting, the environment variable RICON_DATA (see validation/README.md).
+It names the CRB data folder, laid out as published on Figshare:
+    $RICON_DATA/EdgeList.csv
+    $RICON_DATA/Draingage_area_CO/CombinedPtsInfo.csv, terminal_nodes.csv
+    $RICON_DATA/shapefiles_ricon_crb/linked_nhdflowlines.shp (.dbf, .shx, .prj)
+plus a working folder $RICON_DATA/validation/ for everything the validation reads or writes besides those:
+reference subsets (00_reference/, from fetch/), review sheets, pending_edits.csv, v2_inputs/, trial runs and
+results/. Default: validation/data/ inside the toolkit repository (git-ignored).
 """
 import os, struct, json
 import pandas as pd
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-VAL = os.path.dirname(HERE)                     # .../validation
-ROOT = os.path.dirname(VAL)                     # .../RICON_to_geospatial
+HERE = os.path.dirname(os.path.abspath(__file__))     # validation/scripts (code)
+CODE = os.path.dirname(HERE)                          # validation/ in the toolkit repository (code)
+TOOLKIT = os.path.dirname(CODE)                       # the toolkit repository (Scripts/, vignettes/)
+ROOT = os.path.abspath(os.environ.get("RICON_DATA", os.path.join(CODE, "data")))   # CRB data folder
+VAL = os.path.join(ROOT, "validation")                # working folder (data, review sheets, results)
 RES = os.path.join(VAL, "results")
 
 EDGES_CSV = os.path.join(ROOT, "EdgeList.csv")
@@ -18,11 +28,16 @@ NODES_CSV = os.path.join(ROOT, "Draingage_area_CO", "CombinedPtsInfo.csv")
 TERM_CSV = os.path.join(ROOT, "Draingage_area_CO", "terminal_nodes.csv")
 
 # Optional overrides, used to re-run the Phase A checks on a new edge list (step A8) without touching
-# results/: RICON_EDGES_CSV, RICON_NODES_CSV, RICON_TERM_CSV, RICON_RES. Defaults are the published v1 files.
+# $RICON_DATA/validation/results/: RICON_EDGES_CSV, RICON_NODES_CSV, RICON_TERM_CSV, RICON_RES.
+# Defaults are the published v1 files.
 EDGES_CSV = os.environ.get("RICON_EDGES_CSV", EDGES_CSV)
 NODES_CSV = os.environ.get("RICON_NODES_CSV", NODES_CSV)
 TERM_CSV = os.environ.get("RICON_TERM_CSV", TERM_CSV)
 RES = os.environ.get("RICON_RES", RES)
+if not os.path.isfile(os.path.join(ROOT, "EdgeList.csv")):
+    import sys
+    print(f"common.py: no EdgeList.csv in {ROOT}; set RICON_DATA to the CRB data folder (validation/README.md)",
+          file=sys.stderr)
 os.makedirs(RES, exist_ok=True)
 FL_DBF = os.path.join(ROOT, "shapefiles_ricon_crb", "linked_nhdflowlines.dbf")
 FL_SHP = os.path.join(ROOT, "shapefiles_ricon_crb", "linked_nhdflowlines.shp")

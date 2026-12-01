@@ -27,7 +27,7 @@ import argparse
 from common import *
 import snap_points as SP
 
-TK_IN = os.path.join(ROOT, "RICON-toolkit", "vignettes", "11849157")
+TK_IN = os.path.join(TOOLKIT, "vignettes", "11849157")
 SNAP_FIELDS = ["COMID", "NEAREST_LINE_ID", "ARBOLATESU", "SNAP_DIST", "DISTFROMNODE", "DISTTONODE", "DIST_FROMHWKM", "GEOMETRY"]
 SNAP_CAP_M = 1000          # the toolkit's snap tolerance; a larger snap is reported, not refused
 

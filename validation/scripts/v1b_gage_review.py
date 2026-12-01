@@ -14,7 +14,7 @@ Refuses to overwrite gage_review.csv once any decision has been entered (pass --
 """
 import sys
 from common import *
-sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)                  # shp_reader, gpkg_writer
 from shp_reader import iter_shp_geometries
 from gpkg_writer import GeoPackageWriter, point_blob, linestring_blob
 

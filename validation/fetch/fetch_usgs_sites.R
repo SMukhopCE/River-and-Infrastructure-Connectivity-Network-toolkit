@@ -6,7 +6,10 @@
 # Output: 00_reference/usgs_sites_crb.parquet, one row per RICON gauge (in_usgs = FALSE if the API has no record).
 #         drainage_area is sq mi as published; drainage_area_km2 is converted.
 
-source("~/Documents/ongoing_work/RICON_to_geospatial/validation/fetch/fetch_common.R")
+# Folder of this script (Rscript, or source() / "Source" in RStudio)
+here <- local({ f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f)) dirname(normalizePath(f)) else dirname(normalizePath(sys.frame(1)$ofile)) })
+source(file.path(here, "fetch_common.R"))
 dataset  <- "usgs_sites"
 out_file <- file.path(ref_d, "usgs_sites_crb.parquet")
 

@@ -34,8 +34,10 @@ import pandas as pd
 import geopandas as gpd
 from pyproj import Geod
 
+import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-VAL = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from common import VAL                                    # $RICON_DATA/validation
 REF = os.path.join(VAL, "00_reference")
 SSB = os.path.join(VAL, "streamstats_batch")
 RES = os.path.join(VAL, "results")

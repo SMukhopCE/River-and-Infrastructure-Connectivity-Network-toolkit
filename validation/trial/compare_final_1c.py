@@ -4,13 +4,14 @@ compare_final_1c.py -- 1C final run vs trial_network_final (B4 inputs, same code
 The only input difference is the B6 dam edits (and the Point.1209 re-snap). Every edge difference must sit at one of
 those nodes: an edge that touches a changed node ("direct"), or an edge between two nodes that were neighbours of a
 changed node in either run ("bridge": e.g. A -> B replaced by A -> X -> B when X moves in between).
-Run from validation/trial/final_1c/. Writes edge_diff_vs_network_final.csv.
+Run from the final_1c run folder ($RICON_DATA/validation/trial/final_1c/). Writes edge_diff_vs_network_final.csv.
 """
-import os
+import os, sys
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TR = os.path.dirname(HERE); VAL = os.path.dirname(TR)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+from common import VAL                            # $RICON_DATA/validation
+HERE = os.getcwd(); TR = os.path.join(VAL, "trial")
 T = pd.read_csv(os.path.join(HERE, "EdgeList_v2_trial_final_1c.csv"))
 P = pd.read_csv(os.path.join(TR, "trial_network_final", "EdgeList_v2_trial_network_final.csv"))
 

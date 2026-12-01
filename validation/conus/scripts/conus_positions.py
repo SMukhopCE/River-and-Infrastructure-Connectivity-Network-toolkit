@@ -20,7 +20,7 @@ from shapely import LineString, Point
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import conus_min_checks as cm
 
-CONUS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONUS = cm.CONUS
 OUT = os.path.join(CONUS, "work", "inputs_v2pos")
 _tr = {}
 

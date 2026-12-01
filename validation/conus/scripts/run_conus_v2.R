@@ -11,7 +11,7 @@
 #   (create_network() adds them back), GEOMETRY added as an empty column (create_network() drops it).
 #   IDS are read as character so USGS gauge numbers keep their leading zeros.
 # No side-channel edges (approved_divergence = NULL), as in the CRB dry run.
-# Writes to validation/conus/runs/<REGION>/ (create_network() also writes logfile.txt there):
+# Writes to $RICON_DATA/validation/conus/runs/<REGION>/ (create_network() also writes logfile.txt there):
 #   inputs/dams_v2.csv, inputs/sites_v2.csv, EdgeList_v2.csv, terminal_nodes_v2.csv, isolated_nodes_v2.csv,
 #   connectivity_v2.rds, run_info.txt
 
@@ -23,8 +23,8 @@ inputs_dir <- opt("inputs"); if (!is.null(inputs_dir)) inputs_dir <- normalizePa
 out_name <- if (is.null(opt("out"))) region else opt("out")
 rdata <- normalizePath(rdata[!grepl("^--", rdata)])
 here <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
-conus <- dirname(here)
-tk <- normalizePath(file.path(conus, "..", "..", "RICON-toolkit"))
+tk <- normalizePath(file.path(here, "..", "..", ".."))                   # the toolkit repository
+conus <- file.path(Sys.getenv("RICON_DATA", file.path(tk, "validation", "data")), "validation", "conus")   # data
 bag <- file.path(conus, "00_hydroshare", "d31bf19dbd5042b5960e374e9c9b2e94", "data", "contents")
 out <- file.path(conus, "runs", out_name)
 dir.create(file.path(out, "inputs"), recursive = TRUE, showWarnings = FALSE)

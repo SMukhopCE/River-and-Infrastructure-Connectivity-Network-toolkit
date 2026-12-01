@@ -9,16 +9,16 @@ in place of their parts, since they carry the edges that cross between those VPU
 once (SA/full lists 4 Altamaha gauges twice). Flowlines are not included yet: the linked flowlines are in each region's
 joined_flowline.rds, which needs R to export.
 
-Usage (from validation/conus/):
-  python3 -I scripts/conus_to_geopackage.py v1                       # published CONUS v1 (HydroShare bag)
-  python3 -I scripts/conus_to_geopackage.py v2 <runs_root> <out.gpkg>  # later, for the v2 runs (same layout per region)
+Usage (from anywhere; data in $RICON_DATA/validation/conus/):
+  python3 -I conus_to_geopackage.py v1                       # published CONUS v1 (HydroShare bag)
+  python3 -I conus_to_geopackage.py v2 <runs_root> <out.gpkg>  # later, for the v2 runs (same layout per region)
 """
 import os, sys, shutil
 import pandas as pd
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))
+from common import VAL                       # $RICON_DATA/validation (see validation/README.md)
 from gpkg_writer import GeoPackageWriter, point_blob, linestring_blob
-C = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+C = os.path.join(VAL, "conus")
 BAG = os.path.join(C, "00_hydroshare", "d31bf19dbd5042b5960e374e9c9b2e94", "data", "contents")
 UNITS = ["CA", "CO", "GB", "GL", "MA", "NE", "PN", "RG", "SR", "TX",
          "MS/VPU_05", "MS/VPU_06", "MS/VPU_07", "MS/VPU_08", "MS/full_10", "MS/VPU_11", "SA/full"]

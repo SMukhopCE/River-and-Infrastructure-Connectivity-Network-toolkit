@@ -6,7 +6,10 @@
 # Output: 00_reference/nid_crb.parquet. One row per NID record (multi-structure dams can share an NIDID).
 #         Units as published: heights ft, length ft, storage acre-ft, surface area acres, drainage area sq mi.
 
-source("~/Documents/ongoing_work/RICON_to_geospatial/validation/fetch/fetch_common.R")
+# Folder of this script (Rscript, or source() / "Source" in RStudio)
+here <- local({ f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f)) dirname(normalizePath(f)) else dirname(normalizePath(sys.frame(1)$ofile)) })
+source(file.path(here, "fetch_common.R"))
 library(httr2)
 dataset  <- "nid"
 out_file <- file.path(ref_d, "nid_crb.parquet")

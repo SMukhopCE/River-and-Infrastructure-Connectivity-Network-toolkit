@@ -32,7 +32,7 @@ from collections import defaultdict
 import numpy as np
 from shapely import LineString, Point, STRtree, box
 from common import *
-sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)                  # shp_reader, gpkg_writer
 from shp_reader import iter_shp_geometries
 
 REF = os.path.join(VAL, "00_reference")

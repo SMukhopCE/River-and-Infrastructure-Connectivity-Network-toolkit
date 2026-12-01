@@ -45,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import v1e_streamstats_batch as v1e                       # write_zip, check_zip, paths
 
-VAL = os.path.dirname(HERE)
+from common import VAL                                    # $RICON_DATA/validation
 SSB = os.path.join(VAL, "streamstats_batch")
 GRIDS = os.path.join(VAL, "00_reference", "streamstats_grids")
 GEOD = Geod(ellps="WGS84")

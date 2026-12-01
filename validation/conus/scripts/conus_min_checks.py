@@ -27,10 +27,10 @@ starts on a flowline with DNHYDROSEQ = 0 and ends on another flowline.
 
 Usage (from anywhere; run with python3 -I):
   python3 -I conus_min_checks.py RG                       # v1 as published on HydroShare
-  python3 -I conus_min_checks.py RG --run ../runs/RG      # a v2 run folder; M4 compares it with v1
+  python3 -I conus_min_checks.py RG --run $RICON_DATA/validation/conus/runs/RG   # a v2 run folder; M4 compares it with v1
 Options: --label NAME (output subfolder), --baseline DIR|v1, --nodes CSV.
-Outputs: validation/conus/results/<region>/<label>/ (m1_nodes.csv, m23_edges.csv, m4_*.csv, summary.json).
-The NHDPlusV2 VAA table is exported once per region from the .RData (export_vaa.R) into validation/conus/work/vaa/.
+Outputs: $RICON_DATA/validation/conus/results/<region>/<label>/ (m1_nodes.csv, m23_edges.csv, m4_*.csv, summary.json).
+The NHDPlusV2 VAA table is exported once per region from the .RData (export_vaa.R) into $RICON_DATA/validation/conus/work/vaa/.
 """
 import argparse, json, os, subprocess, sys
 from collections import defaultdict, deque
@@ -39,7 +39,9 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONUS = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))
+from common import VAL                       # $RICON_DATA/validation (see validation/README.md)
+CONUS = os.path.join(VAL, "conus")          # data: 00_hydroshare/, work/, results/, runs/
 BAG = os.path.join(CONUS, "00_hydroshare", "d31bf19dbd5042b5960e374e9c9b2e94", "data", "contents")
 NHD = os.path.join(BAG, "processed_NHDPlusv2_data")
 WORK = os.path.join(CONUS, "work")

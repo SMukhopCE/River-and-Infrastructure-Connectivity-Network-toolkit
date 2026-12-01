@@ -2,17 +2,21 @@
 #
 # Checks, for each Phase B reference dataset, where the data lives, how big it is and whether the
 # server allows partial (range) reads. Downloads nothing large: only metadata and 1-record test queries.
-# Output: validation/00_reference/source_inventory.csv  (+ nid_featureserver_fields.txt)
+# Output: $RICON_DATA/validation/00_reference/source_inventory.csv  (+ nid_featureserver_fields.txt)
 #
-# HOW TO RUN: open this file in RStudio and click "Source". It finds the validation folder itself.
+# HOW TO RUN: open this file in RStudio and click "Source", or Rscript 00_inventory.R. Set RICON_DATA to the CRB data
+# folder first (validation/README.md); default validation/data in the toolkit repository.
 
 pkgs <- c("httr2", "jsonlite", "dataRetrieval", "sbtools", "duckdb", "arrow", "DBI", "sf", "dplyr", "readr")
 missing <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) stop("Install these first: install.packages(c(\"", paste(missing, collapse = "\", \""), "\"))")
 library(httr2); library(jsonlite)
 
-root <- "~/Documents/ongoing_work/RICON_to_geospatial/validation"
-out_dir <- file.path(root, "00_reference"); dir.create(out_dir, showWarnings = FALSE)
+# Folder of this script (Rscript, or source() / "Source" in RStudio)
+here <- local({ f <- sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))
+  if (length(f)) dirname(normalizePath(f)) else dirname(normalizePath(sys.frame(1)$ofile)) })
+root <- file.path(Sys.getenv("RICON_DATA", file.path(dirname(here), "data")), "validation")
+out_dir <- file.path(root, "00_reference"); dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 options(timeout = 120)
 
 rows <- list()

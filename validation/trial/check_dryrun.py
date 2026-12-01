@@ -3,15 +3,15 @@ check_dryrun.py -- compare the A7 dry run (approved_divergence = NULL) with the 
 
 Expected: v1 (3,092) - 14 skip edges - 14 isolated-start edges - 3 West Park edges + 2 rewired = 3,063.
 Every other edge should be unchanged, with the A1-corrected length (EdgeList_corrected_lengths.csv).
-Run from validation/trial/.
+Run from the folder holding the dry run ($RICON_DATA/validation/trial/).
 """
 import os, sys
 import pandas as pd
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-VAL = os.path.dirname(HERE)
-ROOT = os.path.dirname(VAL)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+from common import ROOT, VAL                     # $RICON_DATA and $RICON_DATA/validation
+HERE = os.getcwd()
 run = sys.argv[1] if len(sys.argv) > 1 else "EdgeList_v2_dryrun.csv"
 
 d = pd.read_csv(os.path.join(HERE, run))

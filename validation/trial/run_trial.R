@@ -2,7 +2,8 @@
 #
 # Same inputs as the dry run (West Park, Point.1036, removed), plus approved_divergence = the A4 "add" pairs.
 # Expected: 3,061 + N edges, N = number of "add" answers in divergence_review.csv.
-# Run from validation/trial/ (create_network() writes logfile.txt to the working directory). About 25 min.
+# Run from the folder that should get the outputs, e.g. $RICON_DATA/validation/trial/ (create_network() writes
+# logfile.txt to the working directory): Rscript <path>/run_trial.R [suffix] [scripts_dir] [inputs_dir]. About 25 min.
 # Optional argument: an output suffix, e.g. `Rscript run_trial.R _fix153` writes EdgeList_v2_trial_fix153.csv etc.
 
 sfx <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else ""
@@ -13,7 +14,9 @@ scripts_dir <- if (length(commandArgs(TRUE)) > 1 && nzchar(commandArgs(TRUE)[2])
 inputs_dir <- if (length(commandArgs(TRUE)) > 2) commandArgs(TRUE)[3] else NULL
 
 suppressPackageStartupMessages({ library(dplyr); library(stringr); library(reshape2); library(sf) })
-tk <- normalizePath("../../RICON-toolkit")
+here <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
+tk   <- normalizePath(file.path(here, "..", ".."))                       # the toolkit repository
+val  <- file.path(Sys.getenv("RICON_DATA", file.path(tk, "validation", "data")), "validation")   # see validation/README.md
 if (is.null(scripts_dir)) scripts_dir <- file.path(tk, "Scripts")
 cat("Sourcing", scripts_dir, "\n")
 for (f in list.files(scripts_dir, pattern = "\\.R$", full.names = TRUE)) try(source(f))
@@ -27,7 +30,7 @@ if (!is.null(inputs_dir)) {
   nid_v2   <- read.csv(file.path(inputs_dir, "nid_df_v2.csv"),   stringsAsFactors = FALSE)
   sites_df <- read.csv(file.path(inputs_dir, "sites_df_v2.csv"), stringsAsFactors = FALSE)
 }
-approved <- read.csv("../divergence_review/divergence_review.csv", stringsAsFactors = FALSE)
+approved <- read.csv(file.path(val, "divergence_review", "divergence_review.csv"), stringsAsFactors = FALSE)
 approved <- subset(approved, decision_add_skip_resnap_unsure == "add")[, c("FROM_NODE", "TO_NODE")]
 cat("Approved side-channel edges (N):", nrow(approved), "; expected edges:", 3061 + nrow(approved), "\n")
 
