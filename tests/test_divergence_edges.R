@@ -15,7 +15,7 @@ source("../Scripts/find_distance.R")
 source("../Scripts/divergence_edges.R")
 if (!exists("PlusFlowlineVAA")) load("./11849157/NHD_data.RData")
 
-expected_file <- "../../validation/divergence_review/expected_divergence_pairs.csv"
+expected_file <- "../validation/divergence_review/expected_divergence_pairs.csv"
 
 nid_df   <- read.csv("./11849157/nid_df.csv",   stringsAsFactors = FALSE)
 sites_df <- read.csv("./11849157/sites_df.csv", stringsAsFactors = FALSE)
@@ -58,7 +58,7 @@ test_pairs_ok <- nrow(got) == nrow(exp) && length(matched) == nrow(exp) - 1 && o
 # divergence_route() rebuilds each pair's route from SPLIT_COMID. Its length (DISTTONODE of FROM + flowlines in
 # between + DISTFROMNODE of TO) must match the independent Python side routes for the 209 side-channel edges of
 # the A7 trial (validation/trial/side_length_compare.csv, column side_km) to within 0.001 km.
-side_file <- "../../validation/trial/side_length_compare.csv"
+side_file <- "../validation/trial/side_length_compare.csv"
 nodes_all <- rbind(nid_df[, c("IDS", "COMID", "DISTTONODE", "DISTFROMNODE")],
                    sites_df[, c("IDS", "COMID", "DISTTONODE", "DISTFROMNODE")])
 comid <- setNames(nodes_all$COMID, nodes_all$IDS)
