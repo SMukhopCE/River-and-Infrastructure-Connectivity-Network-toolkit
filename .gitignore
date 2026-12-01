@@ -43,3 +43,30 @@ vignettes/11849157/NHD_data.RData
 
 # macOS
 .DS_Store
+
+# Validation data (kept outside the repository; see validation/README.md)
+validation/data/
+validation/**/results*/
+validation/**/00_reference/
+validation/**/v2_inputs/
+validation/**/00_hydroshare/
+validation/conus/work/
+validation/conus/runs/
+validation/conus/gis/
+validation/**/*.gpkg
+validation/**/*.gpkg-journal
+validation/**/*.parquet
+validation/**/*.rds
+validation/**/*.shp
+validation/**/*.shx
+validation/**/*.dbf
+validation/**/*.prj
+validation/**/*.cpg
+validation/**/*backup*
+validation/**/logfile.txt
+validation/trial/EdgeList_v2_*.csv
+validation/trial/terminal_nodes_v2_*.csv
+validation/trial/isolated_nodes_v2_*.csv
+validation/trial/nodes_v2*.csv
+__pycache__/
+*.pyc
