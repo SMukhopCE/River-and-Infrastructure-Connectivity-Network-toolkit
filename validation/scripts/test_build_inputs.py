@@ -45,22 +45,36 @@ check("all 3,000 v1 nodes recomputed on their own flowline match the published v
       f"max {worst:.1e} m")
 
 print("\nBuild from the current pending_edits.csv")
+# since B4 and B6 every re-snap row has a NEW_COMID, so the build is complete: dropped nodes are gone, re-snapped
+# nodes carry their NEW_COMID, every other row equals v1
 r, txt = run(["--out", out("cur")])
-check("stops: Point.1209 is a re-snap without NEW_COMID, nearest flowlines listed", r is None and "Point.1209" in txt
-      and "COMID 21746183" in txt and not os.path.exists(out("cur")))
-r, txt = run(["--out", out("cur"), "--allow-incomplete"])
+pe = pd.read_csv(PE, dtype=str); pe["status"] = pe.status.fillna("")
+pe = pe[pe.action.isin(["drop_node", "resnap_node"]) & ~pe.status.str.lower().str.startswith("proposed")]
+exp = pe.action.value_counts().to_dict()
+check("builds complete: every approved drop and re-snap applied, none skipped",
+      r is not None and r["complete"] is True and r["skipped_without_target"] == [] and r["applied"] == exp, str(exp))
 n2, s2, ch = read(out("cur"))
-# since Oct 30 pending_edits.csv also holds the approved B4 gauge re-snaps (rows with a NEW_COMID): those rows of
-# sites_df_v2 carry the new COMID, every other row equals v1
-pe = pd.read_csv(PE, dtype=str)
-rs = pe[(pe.action == "resnap_node") & pe.NEW_COMID.notna()].set_index("FROM_NODE").NEW_COMID.astype(int)
-moved = s2.IDS.isin(rs.index)
-check("--allow-incomplete: nid_df_v2 = v1 minus West Park, sites_df_v2 = v1 apart from the approved re-snaps, marked incomplete",
-      n2.equals(nid[nid.IDS != "Point.1036"].reset_index(drop=True))
-      and s2[~moved].reset_index(drop=True).equals(sites[~sites.IDS.isin(rs.index)].reset_index(drop=True))
-      and moved.sum() == len(rs) and (s2[moved].set_index("IDS").COMID.astype(float).astype(int).sort_index() == rs.sort_index()).all()
-      and r["complete"] is False and r["skipped_without_target"] == ["Point.1209"],
-      f"{int(moved.sum())} re-snapped gauges")
+drop = set(pe[pe.action == "drop_node"].FROM_NODE)
+rs = pe[pe.action == "resnap_node"].set_index("FROM_NODE").NEW_COMID.astype(int)
+def same_but_edits(new, v1):
+    v1 = v1[~v1.IDS.isin(drop)]
+    moved = new.IDS.isin(rs.index)
+    return (new.IDS.tolist() == v1.IDS.tolist()
+            and new[~moved].reset_index(drop=True).equals(v1[~v1.IDS.isin(rs.index)].reset_index(drop=True))
+            and (new[moved].set_index("IDS").COMID.astype(float).astype(int).sort_index() == rs[rs.index.isin(new.IDS)].sort_index()).all()), int(moved.sum())
+okn, mn = same_but_edits(n2, nid); oks, ms = same_but_edits(s2, sites)
+check("nid_df_v2 / sites_df_v2 = v1 minus the drops, re-snapped rows on their NEW_COMID, every other row unchanged",
+      okn and oks and mn + ms == len(rs), f"{mn} dams and {ms} gauges re-snapped, {len(drop)} dropped")
+# a re-snap without NEW_COMID still stops the build (made-up row; the real file no longer has one)
+p_nc = edits([dict(action="resnap_node", FROM_NODE="Point.1209", status="approved", reason="test: no NEW_COMID"),
+              dict(action="drop_node", FROM_NODE="Point.09196960", status="approved", reason="test: drop Highland Ditch")],
+             "nocomid.csv")
+r, txt = run(["--edits", p_nc, "--out", out("nc")])
+check("stops: a re-snap without NEW_COMID, nearest flowlines listed", r is None and "Point.1209" in txt
+      and "COMID 21746183" in txt and not os.path.exists(out("nc")))
+r, txt = run(["--edits", p_nc, "--out", out("nc"), "--allow-incomplete"])
+check("--allow-incomplete: builds, marked incomplete, the row listed as skipped",
+      r is not None and r["complete"] is False and r["skipped_without_target"] == ["Point.1209"])
 
 print("\nRe-snaps on made-up edits")
 # every node re-snapped to its own flowline must give back its v1 values (gauges get their v1 coordinates explicitly,

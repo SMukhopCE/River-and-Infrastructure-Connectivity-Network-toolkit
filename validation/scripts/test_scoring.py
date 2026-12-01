@@ -40,10 +40,17 @@ def sheet_with(loc, snap, name):
     s = real.copy(); s[LOC] = loc; s[SNAP] = snap
     p = os.path.join(tmp, name); s.to_csv(p, index=False); return p
 
-# 1. the real, unanswered sheet: refuses, writes nothing
-out1 = os.path.join(tmp, "out_real")
-r, txt = run_quiet(D.main, ["--out", out1])
-check("unanswered real sheet: refuses to score and writes nothing", r is None and not os.path.exists(out1) and "not answered yet" in txt)
+# 1. unanswered sheet: refuses, writes nothing. The real sheet is answered since B6 (Nov 2026), so this uses a copy
+#    with the answers blanked; the real sheet itself must score.
+blank = real.copy(); blank[LOC] = ""; blank[SNAP] = ""
+p_dblank = os.path.join(tmp, "d_blank.csv"); blank.to_csv(p_dblank, index=False)
+out1 = os.path.join(tmp, "out_blank")
+r, txt = run_quiet(D.main, ["--sheet", p_dblank, "--out", out1])
+check("unanswered sheet: refuses to score and writes nothing", r is None and not os.path.exists(out1) and "not answered yet" in txt)
+out1b = os.path.join(tmp, "out_real")
+r, txt = run_quiet(D.main, ["--out", out1b])
+check("real (answered) sheet: scores and writes to the given folder only", r is not None and os.path.isdir(out1b)
+      and len(os.listdir(out1b)) > 0, f"{len(os.listdir(out1b)) if os.path.isdir(out1b) else 0} files")
 
 # 2. all Y / all N
 r, _ = run_quiet(D.main, ["--sheet", sheet_with("Y", "Y", "allY.csv"), "--out", os.path.join(tmp, "o2")])
