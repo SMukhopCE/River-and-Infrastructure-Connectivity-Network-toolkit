@@ -13,9 +13,9 @@ Version 2.0.0 fixes the length of edges that cross a confluence, adds side-chann
 - **Side-channel connections.** Where a river splits, a dam or gauge can be reachable only through the side channel. `create_network()` takes these connections through the new `approved_divergence` argument, and each edge has an `EDGE_TYPE` (`main` or `divergence`). Side-channel edges are measured along the side channel, including routes that need several side channels in a row.
 - **Main-stem chaining.** On rivers whose top reach starts at a split (no headwater), nodes in the middle could lose their downstream edge or be skipped. They are now linked to the next node along the main channel.
 - **Removed:** edges that skip over an intermediate node, and edges that start on an NHD flowline with no downstream connection. Nodes left without any edge are returned as `isolated_nodes`; nodes that lost their only downstream edge are listed in `terminal_nodes`.
-- **Data:** the CRB data on Figshare (version 6) is built with this version. It also corrects the placement of 39 gauges and 14 dams and removes 4 dams, after a review against USGS and NID records and satellite imagery. [PENDING: CONUS sentence.]
-- **Published lengths kept:** the version 6 edge list has the 2020 values in `EDGE_LENGTHKM_2020`, next to the corrected `EDGE_LENGTHKM`, so earlier results can be compared.
-- **Validation:** the scripts are in [`validation/`](validation/), and the Technical Validation is in [PENDING: where it is published, e.g. the Figshare v6 files].
+- **Data:** the CRB data on Figshare (version 7) is built with this version. It also corrects the placement of 39 gauges and 14 dams and removes 4 dams, after a review against USGS and NID records and satellite imagery. [PENDING: CONUS sentence.]
+- **Published lengths kept:** the version 7 edge list has the 2020 values in `EDGE_LENGTHKM_2020`, next to the corrected `EDGE_LENGTHKM`, so earlier results can be compared.
+- **Validation:** the scripts are in [`validation/`](validation/), and the Technical Validation is in [PENDING: where it is published, e.g. the Figshare version 7 files].
 
 Please see "vignettes/dataprep_CRB.Rmd" for input data preparation. The input data already is available as a part of RICON dataset for Colorado River Basin. 
 
@@ -24,7 +24,7 @@ Using the following steps one can reproduce the River and Infrastructure Connect
 
 ## Download RICON data : 
 Once you have downloaded the  [RICON](https://figshare.com/articles/dataset/River_and_Infrastructure_Connectivity_Network_RICON_/11849157) data in your local directory, you have the following files :  
-1. nid_df.csv (new column in v2: `QA_FLAG`), 2. sites_df.csv, 3. NHD_data.RData, 4. approved_divergence.csv (new in v2: the side-channel connections approved after visual review), 5. Edge_List.csv (new columns in v2: `EDGE_TYPE`, `EDGE_LENGTHKM_2020`) and 6. node_changes.csv (new in v2: every dam and gauge moved or removed since version 5, with the old and new flowline) 
+1. nid_df.csv (new column in v2: `QA_FLAG`), 2. sites_df.csv, 3. NHD_data.RData, 4. approved_divergence.csv (new in v2: the side-channel connections approved after visual review), 5. Edge_List.csv (new columns in v2: `EDGE_TYPE`, `EDGE_LENGTHKM_2020`) and 6. node_changes.csv (new in v2: every dam and gauge moved or removed since version 6, with the old and new flowline) 
 
 The input data set already contains all the information necessary to create the edge list of dams and streamgages for Colorado River Basin. Please update "ricon_data_path" argument before running each code chunk in the demo file. Data files must be downloaded from figshare and saved in a local directory. 
 
@@ -40,7 +40,7 @@ edge_list_ricon <- read.csv(paste0(ricon_data_path,"Edge_List.csv"),stringsAsFac
 
 ```
 
-`approved_divergence.csv` is also in the repository, in `vignettes/11849157/`. In version 6, `nid_df.csv` and `sites_df.csv` keep their names and hold the version 2 points.
+`approved_divergence.csv` is also in the repository, in `vignettes/11849157/`. In version 7, `nid_df.csv` and `sites_df.csv` keep their names and hold the version 2 points.
 
 ##  Check input data sets : 
 The point data must have these attributes : (i) "IDS", (ii) "NAME", (iii) "LONGITUDE", (iv) "LATITUDE", (v)"NEAREST_LINE_ID", (vi) "COMID", (vii) "ARBOLATESU", (viii)      "SNAP_DIST", (ix) "DISTFROMNODE", (x) "DISTTONODE", (xi) "DIST_FROMHWKM", (xii)  "GEOMETRY", (xiii) "POINTTYPE". "IDS" are the unique identifier for each point and  should be of character class. "NAME" is the "STATION_NAME" and "DAM NAME" of respective selected points, though this can be updated by users to any character. "DISTFROMNODE" and "DISTTONODE"  are distances, in meters, from starting nodes and terminal nodes of each NHDFlowline onto which a point is snapped. "NEAREST_LINE_ID" is the "COMID" of the nearest NHDFlowline (same as "COMID"), *__always measured along the flowline__*. "SNAP_DIST" is the distance in meter, by which true location of the points needed to be adjusted to make them perfectly intersect the nearest nhdflowline. "ARBOLATESU" is another [NHDPlusV2](https://www.epa.gov/waterdata/get-nhdplus-national-hydrography-dataset-plus-data#v2datamap) attribute that is defined, for each NHDFlowline as the summation of its own length and lengths of every upstream features. "DIST_FROMHWKM" is ARBOLATESU minus DISTTONODE (converted to km). ArbolateSum is the total length of all flowlines upstream of a reach, including every tributary, so DIST_FROMHWKM orders points along one river and gives correct differences within a reach. It is not the distance from a headwater along a single path. Geographical locations of each point is stored as LONGITUDE and LATITUDE (in degrees). The "GEOMETRY" column contains the planar coordinates (saved as characters) of each point that is used to for all distance calculations discussed before. For Colorado River Basin, UTM zone 12 is used when projecting the points to planar coordinates. 
@@ -117,7 +117,7 @@ result <- create_network(points = list(dams = nid_df, sites = sites_df),
 toc()
 ```
 
-`approved_divergence` is a data frame with `FROM_NODE` and `TO_NODE`. `create_network()` finds every side-channel connection with `find_divergence_edges()` and adds the ones listed there; an approved pair that needs several side channels in a row is measured along that route. With `approved_divergence = NULL` (the default) no side-channel connections are added; the other v2 fixes still apply. With the version 6 inputs and `approved_divergence.csv`, the result is the version 6 edge list (3,155 edges). 
+`approved_divergence` is a data frame with `FROM_NODE` and `TO_NODE`. `create_network()` finds every side-channel connection with `find_divergence_edges()` and adds the ones listed there; an approved pair that needs several side channels in a row is measured along that route. With `approved_divergence = NULL` (the default) no side-channel connections are added; the other v2 fixes still apply. With the version 7 inputs and `approved_divergence.csv`, the result is the version 7 edge list (3,155 edges). 
 
 The "result_network" is a list containing the following elements:  
 
@@ -199,7 +199,7 @@ In both outputs, edges are drawn as straight lines between the two nodes; edge l
 ## How to cite
 
 - Toolkit: [PENDING: Zenodo DOI of v2.0.0]
-- CRB data: [PENDING: Figshare version 6 DOI]
+- CRB data: [PENDING: Figshare version 7 DOI]
 - Method: Mukhopadhyay, S., Sankarasubramanian, A., & Awasthi, C. (2020). Developing the hydrological dependency structure between streamgage and reservoir networks. *Scientific Data*, 7, 319. https://doi.org/10.1038/s41597-020-00660-6
 
 For any question, readers are encouraged to contact [Sudarshana Mukhopadhyay](https://sudarshanamukhopadhyay.com/). 
