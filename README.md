@@ -17,6 +17,8 @@ Version 2.0.0 fixes the length of edges that cross a confluence, adds side-chann
 - **Published lengths kept:** the version 7 edge list has the 2020 values in `EDGE_LENGTHKM_2020`, next to the corrected `EDGE_LENGTHKM`, so earlier results can be compared.
 - **Validation:** the scripts are in [`validation/`](validation/), and the Technical Validation is in [PENDING: where it is published, e.g. the Figshare version 7 files].
 
+Code changes and validation scripts in v2.0.0 were drafted with Claude (Anthropic) and reviewed by the author.
+
 Please see "vignettes/dataprep_CRB.Rmd" for input data preparation. The input data already is available as a part of RICON dataset for Colorado River Basin. 
 
 Using the following steps one can reproduce the River and Infrastructure Connectivity Network (RICON) dataset for the Colorado River Basin :  
