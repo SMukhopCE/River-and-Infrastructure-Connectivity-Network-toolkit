@@ -64,7 +64,7 @@ def snap(lon, lat, comid):
 
 def validate():
     """Recompute every v1 node on its published flowline; returns a table of differences."""
-    tk = os.path.join(TOOLKIT, "vignettes", "11849157")
+    tk = V1_IN                                 # the 2020 point inputs
     v1 = pd.concat([pd.read_csv(os.path.join(tk, "nid_df.csv")), pd.read_csv(os.path.join(tk, "sites_df.csv"))])
     rows = []
     for r in v1.itertuples():

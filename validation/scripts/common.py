@@ -9,8 +9,8 @@ It names the CRB data folder, laid out as published on Figshare:
     $RICON_DATA/Draingage_area_CO/CombinedPtsInfo.csv, terminal_nodes.csv
     $RICON_DATA/shapefiles_ricon_crb/linked_nhdflowlines.shp (.dbf, .shx, .prj)
 plus a working folder $RICON_DATA/validation/ for everything the validation reads or writes besides those:
-reference subsets (00_reference/, from fetch/), review sheets, pending_edits.csv, v2_inputs/, trial runs and
-results/. Default: validation/data/ inside the toolkit repository (git-ignored).
+reference subsets (00_reference/, from fetch/), review sheets, pending_edits.csv, the 2020 point inputs (v1_inputs/),
+v2_inputs/, trial runs and results/. Default: validation/data/ inside the toolkit repository (git-ignored).
 """
 import os, struct, json
 import pandas as pd
@@ -22,6 +22,7 @@ TOOLKIT = os.path.dirname(CODE)                       # the toolkit repository (
 ROOT = os.path.abspath(os.environ.get("RICON_DATA", os.path.join(CODE, "data")))   # CRB data folder
 VAL = os.path.join(ROOT, "validation")                # working folder (data, review sheets, results)
 RES = os.path.join(VAL, "results")
+V1_IN = os.path.join(VAL, "v1_inputs")                # the 2020 point inputs nid_df.csv, sites_df.csv (README.md)
 
 EDGES_CSV = os.path.join(ROOT, "EdgeList.csv")
 NODES_CSV = os.path.join(ROOT, "Draingage_area_CO", "CombinedPtsInfo.csv")

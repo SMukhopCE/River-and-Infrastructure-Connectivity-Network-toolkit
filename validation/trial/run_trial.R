@@ -10,7 +10,7 @@ sfx <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else ""
 # Optional second argument: a folder of Scripts to source instead of the toolkit's (e.g. a patched copy under test)
 scripts_dir <- if (length(commandArgs(TRUE)) > 1 && nzchar(commandArgs(TRUE)[2])) commandArgs(TRUE)[2] else NULL
 # Optional third argument: a folder with nid_df_v2.csv and sites_df_v2.csv (from v2_build_inputs.py) to use instead of
-# the v1 inputs minus West Park. Pass "" as the second argument to keep the toolkit's Scripts.
+# the v1 inputs ($RICON_DATA/validation/v1_inputs/, the 2020 nid_df.csv and sites_df.csv) minus West Park. Pass "" as the second argument to keep the toolkit's Scripts.
 inputs_dir <- if (length(commandArgs(TRUE)) > 2) commandArgs(TRUE)[3] else NULL
 
 suppressPackageStartupMessages({ library(dplyr); library(stringr); library(reshape2); library(sf) })
@@ -22,8 +22,8 @@ cat("Sourcing", scripts_dir, "\n")
 for (f in list.files(scripts_dir, pattern = "\\.R$", full.names = TRUE)) try(source(f))
 load(file.path(tk, "vignettes/11849157/NHD_data.RData"))
 
-nid_df   <- read.csv(file.path(tk, "vignettes/11849157/nid_df.csv"),   stringsAsFactors = FALSE)
-sites_df <- read.csv(file.path(tk, "vignettes/11849157/sites_df.csv"), stringsAsFactors = FALSE)
+nid_df   <- read.csv(file.path(val, "v1_inputs", "nid_df.csv"),   stringsAsFactors = FALSE)
+sites_df <- read.csv(file.path(val, "v1_inputs", "sites_df.csv"), stringsAsFactors = FALSE)
 nid_v2   <- subset(nid_df, IDS != "Point.1036")                 # West Park (AZ00111) removed
 if (!is.null(inputs_dir)) {
   cat("Inputs from", inputs_dir, "\n")

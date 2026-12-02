@@ -8,11 +8,12 @@
 suppressPackageStartupMessages({ library(dplyr); library(stringr); library(reshape2); library(sf) })
 here <- dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE))))
 tk   <- normalizePath(file.path(here, "..", ".."))                       # the toolkit repository
+val  <- file.path(Sys.getenv("RICON_DATA", file.path(tk, "validation", "data")), "validation")   # see validation/README.md
 for (f in list.files(file.path(tk, "Scripts"), pattern = "\\.R$", full.names = TRUE)) try(source(f))
 load(file.path(tk, "vignettes/11849157/NHD_data.RData"))
 
-nid_df   <- read.csv(file.path(tk, "vignettes/11849157/nid_df.csv"),   stringsAsFactors = FALSE)
-sites_df <- read.csv(file.path(tk, "vignettes/11849157/sites_df.csv"), stringsAsFactors = FALSE)
+nid_df   <- read.csv(file.path(val, "v1_inputs", "nid_df.csv"),   stringsAsFactors = FALSE)
+sites_df <- read.csv(file.path(val, "v1_inputs", "sites_df.csv"), stringsAsFactors = FALSE)
 nid_v2   <- subset(nid_df, IDS != "Point.1036")                 # West Park (AZ00111) removed
 
 t0  <- Sys.time()

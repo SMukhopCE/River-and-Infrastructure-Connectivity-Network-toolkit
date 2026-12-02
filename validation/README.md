@@ -27,6 +27,7 @@ $RICON_DATA/
     00_reference/        CRB subsets of the reference data (fetch/), with manifest.csv
     results/             Phase A and gauge/dam check outputs
     trial/               network runs (one folder per run)
+    v1_inputs/           nid_df.csv, sites_df.csv: the 2020 point inputs (see below; you add these)
     v2_inputs/           nid_df_v2.csv, sites_df_v2.csv (scripts/v2_build_inputs.py)
     pending_edits.csv, review sheets (divergence_review/, gage_review/, dam_audit/, ...)
 ```
@@ -36,8 +37,31 @@ Default: `validation/data/` in this repository (git-ignored). To use the Figshar
 1. Download and unzip the RICON CRB files from Figshare into a folder, e.g. `~/ricon_crb/`, so that
    `~/ricon_crb/EdgeList.csv` and `~/ricon_crb/shapefiles_ricon_crb/` exist (or into `validation/data/`).
 2. Point the scripts at it: `export RICON_DATA=~/ricon_crb` (R scripts read the same variable).
-3. The toolkit inputs (`nid_df.csv`, `sites_df.csv`, `NHD_data.RData`) are read from `vignettes/11849157/`
-   of this repository; `NHD_data.RData` (218 MB) is git-ignored: download it from Figshare into that folder.
+3. Put the 2020 point inputs in `$RICON_DATA/validation/v1_inputs/` (next section).
+4. `NHD_data.RData` is read from `vignettes/11849157/` of this repository. It is git-ignored (218 MB): download it
+   from Figshare into that folder. The `nid_df.csv` and `sites_df.csv` in `vignettes/11849157/` are the v2 points
+   (version 7); the validation scripts don't use them.
+
+### The 2020 point inputs: `v1_inputs/`
+
+`scripts/v2_build_inputs.py` builds the v2 inputs by applying the approved edits (`pending_edits.csv`) to the 2020
+`nid_df.csv` (1,344 dams) and `sites_df.csv` (1,656 gauges). `scripts/snap_points.py` checks its snap against the
+same files, and `trial/run_trial.R` and `trial/run_dryrun.R` read them unless given an inputs folder. They are read
+from `$RICON_DATA/validation/v1_inputs/`.
+
+Source: Figshare item 11849157, version 6 (https://doi.org/10.6084/m9.figshare.11849157.v6, January 24, 2022).
+Download `nid_df.csv` and `sites_df.csv` from that version, not from the latest one: version 7 has files with the
+same names that hold the v2 points. Version 5 has the same two files, as does this repository at commit c6563b1
+(`git show c6563b1:vignettes/11849157/nid_df.csv`). Check them before running:
+
+| File | Bytes | MD5 |
+|---|---:|---|
+| `nid_df.csv` | 257,213 | `c7cc53fd274c68c1d0e014602593b2a9` |
+| `sites_df.csv` | 404,050 | `7d9266fe840cd89f567f8281723be3af` |
+
+These are the `computed_md5` values Figshare lists for both files in versions 5 and 6
+(https://api.figshare.com/v2/articles/11849157/versions/6). `md5sum nid_df.csv sites_df.csv` on Linux,
+`md5 nid_df.csv sites_df.csv` on macOS.
 
 Optional overrides for re-running Phase A on another edge list without touching `results/`:
 `RICON_EDGES_CSV`, `RICON_NODES_CSV`, `RICON_TERM_CSV`, `RICON_RES` (see `scripts/common.py`).

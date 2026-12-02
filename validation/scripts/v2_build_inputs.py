@@ -6,6 +6,7 @@ DISTFROMNODE, DISTTONODE and DIST_FROMHWKM from each point (LEVELPATHI and the r
 COMID; GEOMETRY is dropped). So a re-snap needs no code change: the point's row in the input files gets the new
 flowline and the distances recomputed the 2020 way (snap_points.py; reproduces all 3,000 v1 nodes to < 1e-7 m).
 
+Base inputs: validation/v1_inputs/ (the 2020 nid_df.csv and sites_df.csv; see validation/README.md).
 Source of edits: validation/pending_edits.csv, the approved list (the review sheets reach it in B7: B4 through
 v1c_gage_review_summary.py, A4 and B6 by hand, since those sheets name no COMID). Rows used:
   drop_node    FROM_NODE                  the node is removed from the inputs
@@ -27,7 +28,7 @@ import argparse
 from common import *
 import snap_points as SP
 
-TK_IN = os.path.join(TOOLKIT, "vignettes", "11849157")
+TK_IN = V1_IN             # the 2020 nid_df.csv and sites_df.csv the edits apply to (not the v2 files in vignettes/)
 SNAP_FIELDS = ["COMID", "NEAREST_LINE_ID", "ARBOLATESU", "SNAP_DIST", "DISTFROMNODE", "DISTTONODE", "DIST_FROMHWKM", "GEOMETRY"]
 SNAP_CAP_M = 1000          # the toolkit's snap tolerance; a larger snap is reported, not refused
 
