@@ -200,7 +200,7 @@ In both outputs, edges are drawn as straight lines between the two nodes; edge l
 
 ## How to cite
 
-- Toolkit: Mukhopadhyay, S. (2026). River and Infrastructure Connectivity Network (RICON) toolkit, v2.0.0 [software]. https://github.com/SMukhopCE/River-and-Infrastructure-Connectivity-Network-toolkit/releases/tag/v2.0.0
+- Toolkit: Mukhopadhyay, S. (2026). River and Infrastructure Connectivity Network (RICON) toolkit, v2.0.0 [software]. Zenodo. https://doi.org/10.5281/zenodo.24844468
 - CRB data: Mukhopadhyay, S., & Sankarasubramanian, A. (2026). River and Infrastructure Connectivity Network (RICON), version 7. figshare. Dataset. https://doi.org/10.6084/m9.figshare.11849157.v7
 - Method: Mukhopadhyay, S., Sankarasubramanian, A., & Awasthi, C. (2020). Developing the hydrological dependency structure between streamgage and reservoir networks. *Scientific Data*, 7, 319. https://doi.org/10.1038/s41597-020-00660-6
 
