@@ -150,7 +150,7 @@ join_tributary <- function(this.nhd,PlusFlow,PlusFlowlineVAA,flowlines.df,out,ta
                         filter(!is.na(POINTTYPE)) %>% 
                         filter(ARBOLATESU > this.nhd$ARBOLATESU) # 
       
-      if(isTRUE(any(lines.with.pts$COMID != TONODEAtr$TOCOMID)) ){ 
+      if(isTRUE(any(!lines.with.pts$COMID %in% TONODEAtr$TOCOMID)) ){ # set test; `!=` recycled unequal lengths
 
         TONODEAtr <- TONODEAtr %>% 
           filter(FROMCOMID %in% this.nhd$COMID) %>% 

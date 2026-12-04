@@ -6,7 +6,7 @@ output:
     toc: true 
     toc_depth: 3
 ---
-Using the following steps one can reproduce the input data sets that can be used to create River and Infrastructure Connectivity Network (RICON) dataset for Colorado River Basin (CRB). For reproducing the latest version of RICON data for CRB, please see "demo_ricon_CRB.Rmd" file. Here a step-by-step workflow is presented to create the input data for a recursive network search for identifying connectivity network of infrastructure facilities. 
+Using the following steps one can reproduce the input data sets that can be used to create River and Infrastructure Connectivity Network (RICON) dataset for Colorado River Basin (CRB). For reproducing the latest version of RICON data for CRB, please see "demo_ricon_CRB.Rmd" file. The steps below make the 2020 inputs; the version 2 inputs (Figshare version 7) start from these and apply the changes listed in the last section, "Version 2 inputs". Here a step-by-step workflow is presented to create the input data for a recursive network search for identifying connectivity network of infrastructure facilities. 
 
 ```{r setup, include=FALSE, warning=FALSE}
 knitr::opts_chunk$set(echo = TRUE,
@@ -21,8 +21,7 @@ knitr::opts_chunk$set(echo = TRUE,
 	  fit.pagh = "images",
     out.width = "65%")
 
-library(dataRetrieval) # for input data prepation only 
-library(dams) # for input data prepation only 
+library(dataRetrieval) # for input data preparation only 
 library(tidyverse)
 library(tidyr)
 library(dplyr)
@@ -34,20 +33,24 @@ library(rmarkdown)
 library(readr)
 library(sf)
 library(sfheaders)
-library(rgdal)
-library(rgeos)
 library(ggplot2)
-library(rgdal)
 library(sp)
-library(maptools)
 library(foreign)
 library(data.table)
 library(reshape2)
 library(tictoc)
 
+# dams, rgdal, rgeos and maptools are no longer on CRAN (install them from the CRAN
+# archive to run the steps below). dams::nid_cleaned is used for Input 2,
+# rgdal::readOGR by readNHDdata(), and maptools::snapPointsToLines and
+# rgeos::gBuffer / gIntersects by nearest_NHDflowline() and distance_fromNodes().
+for (pkg in c("dams", "rgdal", "rgeos", "maptools")) {
+  if (requireNamespace(pkg, quietly = TRUE)) library(pkg, character.only = TRUE)
+}
+
 data.sources <- "." # Update this for your local directory 
 
-file.sources <- list.files("../scripts/",pattern = ".R",no.. = TRUE, full.names = TRUE)
+file.sources <- list.files("../Scripts/",pattern = ".R",no.. = TRUE, full.names = TRUE)
 source.functions <- sapply(file.sources, source)
 
 # keep everything in same projection 
@@ -150,15 +153,15 @@ library(RCurl)
 # FLOWDIR "with digitized" are used 
 
   NHDFlowline <- rbind(NHD_14$NHDFlowline, NHD_15$NHDFlowline) %>%
-                 dplyr::subset((ENABLED %in% "True") & (FLOWDIR %in% "With Digitized"))
+                 subset((ENABLED %in% "True") & (FLOWDIR %in% "With Digitized"))
   
   PlusFlowlineVAA <- rbind(NHD_14$PlusFlowlineVAA, NHD_15$PlusFlowlineVAA)
   
   PlusFlow <- rbind(NHD_14$PlusFlow, NHD_15$PlusFlow)
 
- NHDFlow.data <- dplur::full_join(NHDFlowline@data,PlusFlowlineVAA,by="ComID") %>% 
+ NHDFlow.data <- dplyr::full_join(NHDFlowline@data,PlusFlowlineVAA,by="ComID") %>% 
                  dplyr::select(-ends_with(".y")) %>% 
-                 dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) 
+                 dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) 
 
  # # Note: This is uploaded on figshare as 'NHD_data.RData' 
  save(NHD_14,NHD_15,NHDFlow.data,NHDFlowline,PlusFlow,PlusFlowAR,PlusFlowlineVAA,
@@ -257,7 +260,7 @@ GageLoc_CO_v1 <- GageLoc_CO %>% select(-COMID) %>%
               mutate(site_no = as.character(SOURCE_FEA)) %>% 
               st_join(sites_CO,by="site_no") %>% 
   dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x")))
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x"))
 
 length(unique(GageLoc_CO_v1$SOURCE_FEA)) # 2005 sites 
 
@@ -265,7 +268,7 @@ length(unique(GageLoc_CO_v1$SOURCE_FEA)) # 2005 sites
 gageLoc_missing_flowlines <- st_drop_geometry(GageLoc_CO_v1) %>% mutate(ComID = FLComID) %>% 
                              anti_join(nhdflowline_sf, by = 'ComID') %>%  
                               dplyr::select(-ends_with(".y")) %>% 
-                              dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x")))
+                              dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x"))
 
 sites_to_remove <- sites_CO %>% filter(site_no %in% gageLoc_missing_flowlines$SOURCE_FEA) # 114 sites 
 
@@ -302,7 +305,7 @@ GageLoc_CO_v1 <- GageLoc_CO_v1 %>% dplyr::rename_all(stringr::str_to_upper)
 compare_sites_100m <- test_sites_100m$pts.linked %>% 
   left_join(GageLoc_CO_v1,by = "SITE_NO") %>% 
   dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>%  
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>%  
   mutate(WARN.FLAG = ifelse(FLComID == COMID,0,1))
 
 compare_sites_100m <- compare.levelpathids(compare_sites_100m)
@@ -311,7 +314,7 @@ compare_sites_100m <- compare.levelpathids(compare_sites_100m)
 compare_sites_200m <- test_sites_200m$pts.linked %>% 
   left_join(GageLoc_CO_v1,by = "SITE_NO") %>% 
   dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>%  
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>%  
   mutate(WARN.FLAG = ifelse(FLComID == COMID,0,1))
 
 compare_sites_200m <- compare.levelpathids(compare_sites_200m)
@@ -320,7 +323,7 @@ compare_sites_200m <- compare.levelpathids(compare_sites_200m)
 compare_sites_500m <- test_sites_500m$pts.linked %>% 
   left_join(GageLoc_CO_v1,by = "SITE_NO") %>% 
   dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>%  
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>%  
   mutate(WARN.FLAG = ifelse(FLComID == COMID,0,1))
 
 compare_sites_500m <- compare.levelpathids(compare_sites_500m)
@@ -329,7 +332,7 @@ compare_sites_500m <- compare.levelpathids(compare_sites_500m)
 compare_sites_1km <- test_sites_1km$pts.linked %>% 
   left_join(GageLoc_CO_v1,by = "SITE_NO") %>% 
   dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>%  
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>%  
   mutate(WARN.FLAG = ifelse(FLCOMID == COMID,0,1)) 
 
 compare_sites_1km <- compare.levelpathids(compare_sites_1km)
@@ -338,7 +341,7 @@ compare_sites_1km <- compare.levelpathids(compare_sites_1km)
 compare_sites_10km <- test_sites_10km$pts.linked %>% 
   left_join(GageLoc_CO_v1,by = "SITE_NO") %>% 
   dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>%  
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>%  
   mutate(WARN.FLAG = ifelse(FLComID == COMID,0,1))
 
 compare_sites_10km <- compare.levelpathids(compare_sites_10km)
@@ -370,7 +373,7 @@ dams_linked <- nearest_NHDflowline(pts. = dams_CO %>%
 
 dams_linked_sf <- dams_linked[[1]]  %>% left_join(dams_CO,by = "IDS") %>% 
     dplyr::select(-ends_with(".y")) %>% 
-    dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>% 
+    dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>% 
     sf::st_as_sf()
 
 dams_linked_sf <- keep.unique.cols(dams_linked_sf)
@@ -424,7 +427,7 @@ sites_sf <- sites_sf %>% dplyr::mutate( LONGITUDE =  unlist(sites_coords$lon),
 Two kinds of distance calculations are carried out for each point (dam/ gage) - 
 
 1. Distance of points from "FromNode" of the NHDFlowline where it is located. 
-2. Distance from Headwaters of the network using "ArbolateSum" attribute of the NHDPlusv2 dataset. 
+2. "DIST_FROMHWKM", from the "ArbolateSum" attribute of the NHDPlusV2 dataset (see the next section for what it measures). 
 ```{r distance calculations, echo=TRUE, eval=FALSE }
 # # distance from end nodes (METERS)
 dist.nid <- distance_fromNodes(dams_sf,nhdflowline_sf) # distance of dams
@@ -440,7 +443,7 @@ dist_db_sites <- distance_FromHeadWater(dist_list = dist.sites,
 ```
 ## Input data frames for RICON network analysis : 
 
-The point data must have these attributes : (i) "IDS", (ii) "NAME", (iii) "LONGITUDE", (iv) "LATITUDE", (v)"NEAREST_LINE_ID", (vi) "COMID", (vii) "ARBOLATESU", (viii)      "SNAP_DIST", (ix) "DISTFROMNODE", (x) "DISTTONODE", (xi) "DIST_FROMHWKM", (xii)  "GEOMETRY", (xiii) "POINTTYPE". "IDS" are the unique identifier for each point and  should be of character class. "NAME" is the "STATION_NAME" and "DAM NAME" of respective selected points, though this can be updated by users to any character. "DISTFROMNODE" and "DISTTONODE"  are distances, in meters, from starting nodes and terminal nodes of each NHDFlowline onto which a point is snapped. "NEAREST_LINE_ID" is the "COMID" of the nearest NHDFlowline (same as "COMID"), *__always measured along the flowline__*. "SNAP_DIST" is the distance in meter, by which true location of the points needed to be adjusted to make them perfectly intersect the nearest nhdflowline. "ARBOLATESU" is another [NHDPlusV2](https://www.epa.gov/waterdata/get-nhdplus-national-hydrography-dataset-plus-data#v2datamap) attribute that is defined, for each NHDFlowline as the summation of its own length and lengths of every upstream features. "DIST_FROMHWKM" for a point is calculated based on its distance to the terminal nodes and ARBOLATESUM of the nearest nhdflowline. Geographical locations of each point is stored as LONGITUDE and LATITUDE (in degrees). The "GEOMETRY" column contains the planner coordinates (saved as characters) of each point that is used to for all distance calculations discussed before. For Colorado River Basin, UTM zone 12 is used when projecting the points to planner coordinates. 
+The point data must have these attributes : (i) "IDS", (ii) "NAME", (iii) "LONGITUDE", (iv) "LATITUDE", (v)"NEAREST_LINE_ID", (vi) "COMID", (vii) "ARBOLATESU", (viii)      "SNAP_DIST", (ix) "DISTFROMNODE", (x) "DISTTONODE", (xi) "DIST_FROMHWKM", (xii)  "GEOMETRY", (xiii) "POINTTYPE". "IDS" are the unique identifier for each point and  should be of character class. "NAME" is the "STATION_NAME" and "DAM NAME" of respective selected points, though this can be updated by users to any character. "DISTFROMNODE" and "DISTTONODE"  are distances, in meters, from starting nodes and terminal nodes of each NHDFlowline onto which a point is snapped. "NEAREST_LINE_ID" is the "COMID" of the nearest NHDFlowline (same as "COMID"), *__always measured along the flowline__*. "SNAP_DIST" is the distance in meter, by which true location of the points needed to be adjusted to make them perfectly intersect the nearest nhdflowline. "ARBOLATESU" is another [NHDPlusV2](https://www.epa.gov/waterdata/get-nhdplus-national-hydrography-dataset-plus-data#v2datamap) attribute that is defined, for each NHDFlowline as the summation of its own length and lengths of every upstream features. "DIST_FROMHWKM" is ARBOLATESU minus DISTTONODE (converted to km). ArbolateSum is the total length of all flowlines upstream of a reach, including every tributary, so DIST_FROMHWKM orders points along one river and gives correct differences within a reach. It is not the distance from a headwater along a single path. Geographical locations of each point is stored as LONGITUDE and LATITUDE (in degrees). The "GEOMETRY" column contains the planar coordinates (saved as characters) of each point that is used to for all distance calculations discussed before. For Colorado River Basin, UTM zone 12 is used when projecting the points to planar coordinates. 
 
 ```{r final data, echo=TRUE, eval=FALSE}
 # combine all attributes  
@@ -448,9 +451,9 @@ if (dim(dams_sf)[1] != length(unique(dams_sf$NID_ID))){
   
   dams <- dams_sf %>% sf::st_drop_geometry() %>% 
     left_join(dist.nid, by = "IDS") %>% dplyr::select(-ends_with(".y")) %>% 
-    dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x")))  %>% 
+    dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x"))  %>% 
     left_join(dist_db_nid,by = "IDS") %>% dplyr::select(-ends_with(".y")) %>% 
-    dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>% 
+    dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>% 
     dplyr::mutate(NAME = str_c(NID_ID," ",DAM_NAM),
                   LONGITUDE = LONGITU,  # this happens when reading and writing shapefile
                   LATITUDE = LATITUD,   # Comment out if neeeded 
@@ -464,9 +467,9 @@ if (dim(dams_sf)[1] != length(unique(dams_sf$NID_ID))){
 } else {
   dams <- dams_sf %>% sf::st_drop_geometry() %>% 
     left_join(dist.nid, by = "IDS") %>% dplyr::select(-ends_with(".y")) %>% 
-    dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x")))  %>% 
+    dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x"))  %>% 
     left_join(dist_db_nid,by = "IDS") %>% dplyr::select(-ends_with(".y")) %>% 
-    dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>% 
+    dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>% 
     dplyr::mutate(NAME = str_c(NID_ID," ",DAM_NAM),
                   LONGITUDE = LONGITU, 
                   LATITUDE = LATITUD,
@@ -480,9 +483,9 @@ if (dim(dams_sf)[1] != length(unique(dams_sf$NID_ID))){
 
  sites <- sites_sf %>% sf::st_drop_geometry() %>% 
   left_join(dist.sites, by = "IDS") %>% dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x")))  %>% 
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x"))  %>% 
   left_join(dist_db_sites,by = "IDS") %>% dplyr::select(-ends_with(".y")) %>% 
-  dplyr::rename_at(vars(ends_with(".x")),funs(str_remove(.,".x"))) %>% 
+  dplyr::rename_at(vars(ends_with(".x")),~ str_remove(.x, ".x")) %>% 
   dplyr::mutate(NAME = str_c(SITE_NO, " ",STATION),
                 POINTTYPE = "gage", 
                 IDS = str_c("Point.",IDS),
@@ -493,4 +496,18 @@ if (dim(dams_sf)[1] != length(unique(dams_sf$NID_ID))){
 write.csv(dams, file = paste0(data.sources,"/nid_df.csv"), row.names = F)
 write.csv(sites, file = paste0(data.sources,"/sites_df.csv"), row.names = F)
 ```
+
+## Version 2 inputs 
+
+The steps above make the 2020 inputs. The version 2 inputs (Figshare version 7) are those files with the changes approved in the v2 validation, which checked the points against USGS and NID records, two global dam datasets and satellite imagery: 
+
+1. **Re-snapped points.** 39 gauges and 14 dams are moved to another NHDPlusV2 flowline. A re-snapped gauge takes its current USGS location and a re-snapped dam its current NID location, so their LONGITUDE and LATITUDE change too, not only COMID and NEAREST_LINE_ID. The distances (SNAP_DIST, DISTFROMNODE, DISTTONODE, DIST_FROMHWKM) and GEOMETRY are recomputed the same way as `distance_fromNodes()` and `distance_FromHeadWater()` above. 
+2. **Removed points.** 4 dams are removed. 
+3. **QA_FLAG.** `nid_df.csv` has a new last column, `QA_FLAG`, set for 11 dams the review flagged (for example, dams that aren't on any NHDPlusV2 flowline). `create_network()` doesn't use it. 
+
+All other rows are unchanged. `node_changes.csv` (in the Figshare data) lists every moved or removed point with its old and new flowline and the reason. 
+
+Because maptools and rgeos are no longer on CRAN, the re-snaps are computed in Python: `validation/scripts/snap_points.py` redoes the snap and distance calculation above (it reproduces all 3,000 points of the 2020 inputs), and `validation/scripts/v2_build_inputs.py` applies the approved changes to the 2020 inputs. See `validation/README.md`. 
+
+The side-channel connections that `create_network()` adds are an input too: `approved_divergence.csv` (in `vignettes/11849157/` and in the Figshare data) lists the pairs approved after visual review. See "demo_ricon_CRB.Rmd". 
 For any question, please contact [Sudarshana Mukhopadhyay](https://sudarshanamukhopadhyay.com/). 
