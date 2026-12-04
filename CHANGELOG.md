@@ -2,7 +2,7 @@
 
 ## [2.0.0] - 2026-12-04
 
-Built and checked on the Colorado River Basin (CRB). The CRB data built with this version is Figshare version 7 ([PENDING: DOI]).
+Built and checked on the Colorado River Basin (CRB). The CRB data built with this version is Figshare version 7 (https://doi.org/10.6084/m9.figshare.11849157.v7).
 
 ### Fixed
 - Edge length for edges between different levelpaths (across a confluence). `create_edges()` now sums the flowlines along the downstream route. Before, it summed flowlines by Hydroseq range on up to four levelpaths, which added flowlines upstream of the confluence on the receiving river and left out flowlines on intermediate rivers. In the CRB, 1,303 of 1,699 such edges change. Edges on one reach or one levelpath are unchanged.

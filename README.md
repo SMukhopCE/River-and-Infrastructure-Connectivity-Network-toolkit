@@ -13,9 +13,9 @@ Version 2.0.0 fixes the length of edges that cross a confluence, adds side-chann
 - **Side-channel connections.** Where a river splits, a dam or gauge can be reachable only through the side channel. `create_network()` takes these connections through the new `approved_divergence` argument, and each edge has an `EDGE_TYPE` (`main` or `divergence`). Side-channel edges are measured along the side channel, including routes that need several side channels in a row.
 - **Main-stem chaining.** On rivers whose top reach starts at a split (no headwater), nodes in the middle could lose their downstream edge or be skipped. They are now linked to the next node along the main channel.
 - **Removed:** edges that skip over an intermediate node, and edges that start on an NHD flowline with no downstream connection. Nodes left without any edge are returned as `isolated_nodes`; nodes that lost their only downstream edge are listed in `terminal_nodes`.
-- **Data:** the CRB data on Figshare (version 7) is built with this version. It also corrects the placement of 39 gauges and 14 dams and removes 4 dams, after a review against USGS and NID records and satellite imagery. [PENDING: CONUS sentence.]
+- **Data:** the CRB data on Figshare (version 7) is built with this version. It also corrects the placement of 39 gauges and 14 dams and removes 4 dams, after a review against USGS and NID records and satellite imagery. The CONUS data on HydroShare was built with the 2020 code; it is being re-run with v2.0.0 and will be published as a new version.
 - **Published lengths kept:** the version 7 edge list has the 2020 values in `EDGE_LENGTHKM_2020`, next to the corrected `EDGE_LENGTHKM`, so earlier results can be compared.
-- **Validation:** the scripts are in [`validation/`](validation/), and the Technical Validation is in [PENDING: where it is published, e.g. the Figshare version 7 files].
+- **Validation:** the scripts are in [`validation/`](validation/), with how to re-run them; the checks and their results are summarised in the [release notes](https://github.com/SMukhopCE/River-and-Infrastructure-Connectivity-Network-toolkit/releases/tag/v2.0.0).
 
 Code changes and validation scripts in v2.0.0 were drafted with Claude (Anthropic) and reviewed by the author.
 
@@ -200,8 +200,8 @@ In both outputs, edges are drawn as straight lines between the two nodes; edge l
 
 ## How to cite
 
-- Toolkit: [PENDING: Zenodo DOI of v2.0.0]
-- CRB data: [PENDING: Figshare version 7 DOI]
+- Toolkit: Mukhopadhyay, S. (2026). River and Infrastructure Connectivity Network (RICON) toolkit, v2.0.0 [software]. https://github.com/SMukhopCE/River-and-Infrastructure-Connectivity-Network-toolkit/releases/tag/v2.0.0
+- CRB data: Mukhopadhyay, S., & Sankarasubramanian, A. (2026). River and Infrastructure Connectivity Network (RICON), version 7. figshare. Dataset. https://doi.org/10.6084/m9.figshare.11849157.v7
 - Method: Mukhopadhyay, S., Sankarasubramanian, A., & Awasthi, C. (2020). Developing the hydrological dependency structure between streamgage and reservoir networks. *Scientific Data*, 7, 319. https://doi.org/10.1038/s41597-020-00660-6
 
 For any question, readers are encouraged to contact [Sudarshana Mukhopadhyay](https://sudarshanamukhopadhyay.com/). 

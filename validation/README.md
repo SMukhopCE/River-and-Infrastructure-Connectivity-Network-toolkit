@@ -15,8 +15,9 @@ and check the v2 network. Only code and two small reference tables are here; the
 
 ## Where the data goes: `RICON_DATA`
 
-All scripts find the data through one environment variable, `RICON_DATA`: the CRB data folder, laid out as published
-on Figshare (RICON CRB, Mukhopadhyay et al.):
+All scripts find the data through one environment variable, `RICON_DATA`: the CRB data folder, laid out as below.
+The validation checks the network published as Figshare version 6 (https://doi.org/10.6084/m9.figshare.11849157.v6),
+so its files come from that version, not from version 7:
 
 ```
 $RICON_DATA/
@@ -34,8 +35,10 @@ $RICON_DATA/
 
 Default: `validation/data/` in this repository (git-ignored). To use the Figshare files:
 
-1. Download and unzip the RICON CRB files from Figshare into a folder, e.g. `~/ricon_crb/`, so that
-   `~/ricon_crb/EdgeList.csv` and `~/ricon_crb/shapefiles_ricon_crb/` exist (or into `validation/data/`).
+1. Download the files of Figshare **version 6** (link above; version 7 no longer has `EdgeList.csv`,
+   `CombinedPtsInfo.csv` or `shapefiles_ricon_crb.7z`) into a folder, e.g. `~/ricon_crb/`, unzip
+   `shapefiles_ricon_crb.7z` there and move `CombinedPtsInfo.csv` and `terminal_nodes.csv` into
+   `Draingage_area_CO/`, so that the layout matches the tree above (or use `validation/data/`).
 2. Point the scripts at it: `export RICON_DATA=~/ricon_crb` (R scripts read the same variable).
 3. Put the 2020 point inputs in `$RICON_DATA/validation/v1_inputs/` (next section).
 4. `NHD_data.RData` is read from `vignettes/11849157/` of this repository. It is git-ignored (218 MB): download it
